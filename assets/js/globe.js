@@ -1,4 +1,4 @@
-// Globe column, place context and the end-of-page map. One globe, one moving thing at a time.
+/ Globe column, place context and the end-of-page map. One globe, one moving thing at a time.
 (()=>{
 'use strict'
 const heroEl=document.getElementById('hero'),HERO=heroEl&&heroEl.getAttribute('hero')==='still'?'still':'story',GLOBE=heroEl&&heroEl.getAttribute('globe')==='end'?'end':'beside'
@@ -53,6 +53,7 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2
 function centre(p){return {lat:p.g==='all'?p.lat:p.lat-7,lon:p.lon}}
 // the jump: an orange dot leaps off the globe from the last place to the next one and lands with a small bounce
 let hop=null,ball=null,lastKey=null
+let grab=null,spun=false,glide=0 // spinning by hand
 const LAND=480
 const vec=p=>{const a=p.lat*rad,o=p.lon*rad;return [Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o),Math.sin(a)]}
 const angle=(p,q)=>{const a=vec(p),b=vec(q);return Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])))}
@@ -114,11 +115,13 @@ function tick(now){
 }
 function go(key,ctx){
  const p=PL[key]||PL.all
- if(key===activeKey&&(ctx||'')===label2)return
- if(key===activeKey){label2=ctx||'';draw();return} // same place, new label: keep any jump going
+ if(grab)return // the visitor is holding the globe
+ if(key===activeKey&&(ctx||'')===label2&&!spun)return
+ if(key===activeKey&&!spun){label2=ctx||'';draw();return} // same place, new label: keep any jump going
  const start=ball?{...ball}:lastKey&&PL[lastKey]
  activeKey=key;label2=ctx||''
  const target=centre(p)
+ spun=false;cancelAnimationFrame(glide)
  if(rm.matches){hop=null;ball=null;cur=target;if(p.g!=='all')lastKey=key;draw();return}
  from={...cur};to=target;t0=performance.now()
  // short hops (inside Switzerland) need less time than ocean crossings
@@ -136,6 +139,44 @@ function go(key,ctx){
  if(!hop)ball=null
  if(!raf)raf=requestAnimationFrame(tick)
 }
+// spin by hand: drag the globe with the mouse (or a finger on wide touch screens). It keeps turning a little when let go,
+// and turns back to a place as soon as the next row, city or section asks for one.
+const hit=document.createElement('div')
+hit.id='globe-hit'
+hit.style.cssText='position:absolute;inset:6%;border-radius:50%;cursor:grab;touch-action:pan-y;pointer-events:none;user-select:none;-webkit-user-select:none'
+document.querySelector('#globe-dots .stack').append(hit)
+function turn(dx,dy){
+ const k=180/Math.PI/(hit.offsetWidth/2||200) // the point under the pointer roughly follows it
+ cur={lat:Math.max(-80,Math.min(80,cur.lat+dy*k)),lon:((cur.lon-dx*k+540)%360+360)%360-180}
+}
+hit.addEventListener('pointerdown',e=>{
+ if(e.button||grab)return
+ e.preventDefault();hit.setPointerCapture(e.pointerId);hit.style.cursor='grabbing'
+ cancelAnimationFrame(raf);raf=0;cancelAnimationFrame(glide);hop=null;ball=null
+ grab={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,vx:0,vy:0};draw()
+})
+hit.addEventListener('pointermove',e=>{
+ if(!grab||e.pointerId!==grab.id)return
+ const dx=e.clientX-grab.x,dy=e.clientY-grab.y,dt=Math.max(1,e.timeStamp-grab.t)
+ if(!dx&&!dy)return
+ turn(dx,dy);spun=true
+ grab.vx=.6*grab.vx+.4*dx/dt;grab.vy=.6*grab.vy+.4*dy/dt;grab.x=e.clientX;grab.y=e.clientY;grab.t=e.timeStamp
+ if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})
+})
+function release(e){
+ if(!grab||e.pointerId!==grab.id)return
+ let {vx,vy,t}=grab,last=performance.now();grab=null;hit.style.cursor='grab'
+ if(rm.matches||e.timeStamp-t>80||Math.hypot(vx,vy)<.05)return
+ const cap=Math.min(1,2.5/Math.hypot(vx,vy));vx*=cap;vy*=cap
+ const roll=now=>{
+  const dt=Math.min(40,Math.max(0,now-last));last=now
+  turn(vx*dt,vy*dt);draw()
+  const f=Math.exp(-dt/420);vx*=f;vy*=f
+  if(Math.hypot(vx,vy)>.01)glide=requestAnimationFrame(roll)
+ }
+ glide=requestAnimationFrame(roll)
+}
+hit.addEventListener('pointerup',release);hit.addEventListener('pointercancel',release);hit.addEventListener('lostpointercapture',release)
 // context: hover beats scroll position
 let hover=null,obs={key:'all',ctx:''}
 const apply=()=>{const c=hover||obs;go(c.key,c.ctx)}
@@ -166,7 +207,7 @@ function frame(){
  if(GLOBE==='end'){const w=where.getBoundingClientRect();vis=(w.top<innerHeight*.7&&w.bottom>innerHeight*.3)?1:0}
  else if(HERO==='still')vis=r.bottom<innerHeight*.45?1:0
  else vis=r.bottom>innerHeight*.5?sm(heroP,.84,.97):1
- G.style.opacity=vis;GD.style.opacity=vis
+ G.style.opacity=vis;GD.style.opacity=vis;hit.style.pointerEvents=vis>.5?'auto':'none' // never in the way of the robot on the first screen
  if(heroCovers()&&heroP>.8&&!hover&&obs.ctx==='Featured Work')apply()
 }
 addEventListener('scroll',()=>{
