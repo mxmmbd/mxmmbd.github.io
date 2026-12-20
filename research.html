@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research — Maxime M</title>
+<meta name="description" content="Thesis and research-oriented work from ETH Zurich and Columbia University — autonomous systems, robotic manipulation, and applied AI.">
+<meta property="og:title" content="Research — Maxime M">
+<meta property="og:description" content="Thesis and research-oriented work from ETH Zurich and Columbia University — autonomous systems, robotic manipulation, and applied AI.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mxmmbd.github.io/research.html">
+<meta property="og:image" content="https://mxmmbd.github.io/assets/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script src="assets/js/transition.js"></script>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<noscript><style>.card-detail{display:block}.card-toggle,.card iframe{display:none}</style></noscript>
+</head>
+<body>
+<header class="bar"><a href="index.html"><strong>Maxime M</strong></a><nav aria-label="Main"><a href="projects.html">Projects</a><a href="research.html" aria-current=page>Research</a><a href="experience.html">Work Experience</a><a href="index.html#contact">Contact</a></nav></header>
+<main class="lp">
+  <div class="ph"><p class="kick">RESEARCH · 4</p><h1>Research.</h1><p class="intro">Thesis and research-oriented work from ETH Zurich and Columbia University — autonomous systems, robotic manipulation, and applied AI.</p></div>
+  <div class="cards"><!-- VLA HAND -->
+<div class="card" id="vla-hand" data-place="ny">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">Columbia University · ROAM Lab</span><span class="tag">Master's Thesis</span><span class="tag">Prof. Matei Ciocarlie</span><span class="tag">2026</span></div>
+<div class="card-title">VLA Fine-Tuning — Two-Finger Robotic Hand</div>
+<div class="card-preview">Does robot pretraining help on an unfamiliar two-finger hand? With 36 demonstrations, keeping it cut mean alignment error from 33.5° to 17.5°, better in all six matched pairs.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>Master's thesis at Columbia's ROAM Lab, supervised by Prof. Matei Ciocarlie. Vision-language-action (VLA) models turn camera images and a written instruction into robot motion, but most learn from arms with simple grippers. I asked whether that training still helps on a very different robot: a hand with two fingers, six joints and no arm.</p>
+<p>I trained two versions of the same model, SmolVLA, on the same 36 demonstrations. One kept the action weights learned on other robots, and the other had them reset. The task was to turn a knob until its pointer met a red mark, over six matched pairs and 93 scored trials.</p>
+<p>This was my own project as a master's student: I defined the question, designed the task, recorded the demonstrations, ran the trials and analyzed the results. The hand came from the lab, and a lab member helped with CAD.</p>
+</div>
+</div>
+<div class="d-sec">
+<div class="d-label">Technical Highlights</div>
+<ul class="d-bullets">
+<li>Built the full pipeline: teleoperation, two-camera recording, training on a laptop GPU, and deployment on the hand</li>
+<li>Recorded 285 demonstrations across three tasks, about 100,000 frames</li>
+<li>Every command passes a 50 Hz safety layer with position, speed and load limits and a 200 ms watchdog</li>
+<li>Scored each trial with a magnetic encoder on the knob, which the model never sees</li>
+<li>Covered the cameras in an earlier knob task and the models still turned it correctly, so that task could not test vision</li>
+<li>Designed the final task so that only the image shows which way and how far to turn</li>
+</ul>
+</div>
+<div class="d-sec">
+<div class="d-label">Results</div>
+<ul class="d-bullets">
+<li>Keeping the pretrained weights cut mean final error by 16° (95% confidence interval 11° to 21°)</li>
+<li>On counter-clockwise turns, the reset version was going the wrong way in 15 of 21 trials at the release command, the pretrained one in 3 of 21. The cause is still open</li>
+<li>ACT, a smaller model without robot pretraining, reached 15.6°. It was a reference, not a matched comparison</li>
+<li>Limits: one hand, one task and one model family</li>
+</ul>
+</div>
+<div class="d-sec">
+<div class="d-label">Tools &amp; Technologies</div>
+<div class="tech-pills"><span class="tp">Python</span><span class="tp">PyTorch</span><span class="tp">LeRobot</span><span class="tp">SmolVLA</span><span class="tp">ACT</span><span class="tp">ROS 2</span><span class="tp">micro-ROS</span><span class="tp">Teensy 4.1</span><span class="tp">Dynamixel</span></div>
+</div>
+<div class="d-sec">
+<div class="d-label">Media</div>
+<div class="media-grid">
+<div class="media-img media-full" onclick="openLb('https://drive.google.com/thumbnail?id=1ZB3CJReKkwGj5lrqHT-EjWp7qU3KueaF&amp;sz=w1200','The robot hand (left) and the pointer-to-mark task (right)')">
+<img loading="lazy" src="https://drive.google.com/thumbnail?id=1ZB3CJReKkwGj5lrqHT-EjWp7qU3KueaF&amp;sz=w800" data-fallback="assets/research/vla-hand/hero.jpg" width="1800" height="680" alt="Two-finger robot hand, and the hand facing a knob with a red target mark" style="height:auto;">
+<div class="img-cap">The robot hand (left) and the pointer-to-mark task (right)</div>
+</div>
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/12a_cF-xXpD_1inZxb0fkihs-AuyX0wZV/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">Pretrained model turning the pointer to the red mark, 2× speed</div>
+</div>
+<div class="media-img media-full" onclick="openLb('assets/research/vla-hand/result-chart.png','Final error of each trained model; grey lines join matched pairs')">
+<img loading="lazy" src="assets/research/vla-hand/result-chart.png" alt="Chart: the pretrained version has lower error than the reset version in all six pairs. Means: reset 33.5°, pretrained 17.5°, ACT 15.6°" style="height:auto;">
+<div class="img-cap">Final error of each trained model; grey lines join matched pairs</div>
+</div>
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/1DZ8dekCGej74wwzc3MHNiSEg_s8DP8zJ/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">All six pairs from one start angle, 2.5× speed. This was the pretrained model's best angle; over all nine it landed within 15° in 29 of 46 trials, the reset version in 17 of 47</div>
+</div>
+<div class="media-video media-full">
+<video controls muted playsinline preload="none" poster="assets/research/vla-hand/black-image-test-poster.jpg">
+<source src="assets/research/vla-hand/black-image-test.mp4" type="video/mp4">
+</video>
+<div class="vid-cap">In both clips the model receives only black images, 2× speed. It still solves the earlier task, but not the new one</div>
+</div>
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/1r7NZILkB0C5JT7sJXObk3rOPp7Kr2Uq_/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Master's thesis</span>
+<a href="https://drive.google.com/file/d/1r7NZILkB0C5JT7sJXObk3rOPp7Kr2Uq_/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="card" id="minibee" data-place="ny">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">Columbia University · ROAM Lab</span><span class="tag">Research</span><span class="tag">Prof. Matei Ciocarlie</span><span class="tag">2026</span></div>
+<div class="card-title">MiniBEE — Manipulator Kinematic Optimization</div>
+<div class="card-preview">Optimizing the MiniBEE manipulator kinematic chain across 6, 7, and 8 DOF configurations to minimize singularities and self-collisions while achieving full coverage of a 20 × 20 × 20 cm workspace.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>Research at the ROAM Lab, Columbia University. MiniBEE is a compact robotic manipulator platform. The research focuses on optimizing the kinematic chain across 6, 7, and 8 DOF configurations to identify which structure achieves the fewest singularities and self-collisions while maintaining full coverage of a 20 × 20 × 20 cm cubic workspace. Work involves URDF modeling, MoveIt configuration in ROS 2, and quantitative evaluation of workspace coverage and manipulability metrics across candidate configurations.</p>
+</div>
+</div>
+<div class="d-sec">
+<div class="d-label">Technical Highlights</div>
+<ul class="d-bullets">
+<li>Redesigned the MiniBEE 6-DOF kinematic chain, improving the MoveIt-validated dexterity score from 2% to 29.2% through link-length optimization, joint-axis tuning, and joint-limit refinement.</li>
+<li>Evaluated 8-DOF MiniBEE configurations using the same KD framework, achieving a 90.5% dexterity score compared with the lab’s published 92% benchmark.</li>
+<li>Analyzed 6- to 9-DOF manipulator configurations using Jacobian-based metrics for manipulability, singularity avoidance, and workspace coverage.</li>
+<li>Configured and tested the MiniBEE ROS2/MoveIt pipeline, validating inverse kinematics solutions under joint-limit and collision constraints.</li>
+<li>Built an interactive Python optimization tool to systematically search link lengths, joint-axis patterns, and feasible configurations before validating top candidates in MoveIt.</li>
+<li>Created a MuJoCo simulator for more physically embodied MiniBEE visualization, enabling easier mesh setup and faster inspection of candidate manipulator geometries.</li> </ul>
+</div>
+<div class="d-sec">
+<div class="d-label">Tools &amp; Technologies</div>
+<div class="tech-pills"><span class="tp">ROS 2</span><span class="tp">MoveIt</span><span class="tp">URDF</span><span class="tp">Kinematics</span><span class="tp">Python</span></div>
+</div>
+<div class="d-sec">
+<div class="d-label">Media</div>
+<div class="media-grid">
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/1a1rOna-bZ564b0pRKQlzyHo5NKEM_mCa/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">MiniBEE — KD metric visualization</div>
+</div>
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/1EV0qpioqtrA2NPR0FwOh1Yz7vG2bp5iV/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">MiniBEE — data collection, wide view</div>
+</div>
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/1YKuBDOicaL0c645FjcdHlr6VBTQUTwQJ/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">MiniBEE — new 8-DOF kinematic chain simulation</div>
+</div>
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/1w4oPcmm8VNQ6ogCnf5HmkZhdOEN7tmd5/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">MiniBEE — 6-DOF kinematic chain simulation</div>
+</div>
+<div class="media-pdf media-full">
+<iframe data-src="https://docs.google.com/presentation/d/1iF2TmYk_wRT-NDfFkQkrucFuPrTIHMx35AcLeYrn6Zo/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Final MiniBEE research presentation</span>
+<a href="https://docs.google.com/presentation/d/1iF2TmYk_wRT-NDfFkQkrucFuPrTIHMx35AcLeYrn6Zo/preview" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="card" id="f1tenth" data-place="zh">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">ETH Zurich · PBL Lab: ForzaETH</span><span class="tag">Bachelor Thesis</span><span class="tag">Prof. John Lygeros &amp; Prof. Michele Magno</span><span class="tag">2024</span></div>
+<div class="card-title">F1TENTH, ForzaETH: Autonomous Racing</div>
+<div class="card-preview">Steering system design, embedded control, and structural reliability for a 1:10 autonomous race car. Feedback error under 5%, response time ~0.2 s. Integrated in ForzaETH ROS autonomy stack for ICRA 2024.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>Bachelor thesis at ETH Zurich (PBL Lab, Dept. of Electrical Engineering) with ForzaETH. Supervised by Prof. John Lygeros and Prof. Michele Magno. Focused on steering system design, embedded control, and structural reliability for a 1:10 autonomous race car under competitive conditions.</p>
+<p>The original plexiglass sensor mounting plate fractured under collisions, causing LiDAR misalignment and ~1.5 h replacement time per incident. A redesigned structural solution (Siemens NX) eliminated the failure mode. Servo-actuated steering validated with feedback error under 5% and response time ~0.2 s. Embedded control via STM32, Arduino Pico, and custom PCB within the ROS autonomy stack. Contributions tied to ForzaETH's platform for ICRA 2024.</p>
+</div>
+</div>
+<div class="d-sec">
+<div class="d-label">Technical Highlights</div>
+<ul class="d-bullets">
+<li>Plexiglass mount redesigned → LiDAR stability restored; ~1.5 h replacement cycles eliminated</li>
+<li>Servo steering: feedback error &lt;5%, response time ~0.2 s</li>
+<li>Custom test fixtures; static + dynamic load testing: slalom, figure-eight, circular trajectories</li>
+<li>All data recorded in ROS bags for systematic validation</li>
+<li>Wrote ROS publisher nodes for steering feedback on Arduino; mapped ADC servo output to steering angle and published to onboard computer</li>
+<li>Designed and soldered custom PCB integrating power supply and signal routing for STM32 and Arduino; enabled onboard ROS node communication for steering feedback and state indication</li>
+<li>Wrote C++ and Python test scripts within ROS to validate servo accuracy, LED state indicators, and steering maneuvers across multiple speed profiles</li>
+<li>Diagnosed failures across mechanical structure, PCB, embedded firmware, and ROS integration on the same vehicle using cross-layer debugging without external test equipment</li>
+<li>CAD in Siemens NX; hardware redesign deployed on both ICRA 2024 competition vehicles with no structural failures during competition</li>
+</ul>
+</div>
+<div class="d-sec">
+<div class="d-label">Tools &amp; Technologies</div>
+<div class="tech-pills"><span class="tp">ROS</span><span class="tp">STM32</span><span class="tp">Arduino Pico</span><span class="tp">Custom PCB</span><span class="tp">LiDAR</span><span class="tp">Siemens NX</span><span class="tp">VESC</span><span class="tp">ROS Bags</span></div>
+</div>
+<div class="d-sec">
+<div class="d-label">Media</div>
+<div class="media-grid">
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/1HHfcYP7LYLzARUcq0QNjzD8GLGc8VIdY/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Bachelor thesis report — F1TENTH / ForzaETH</span>
+<a href="https://drive.google.com/file/d/1HHfcYP7LYLzARUcq0QNjzD8GLGc8VIdY/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/18rnno-HH-YdxKABcAN5GLg5WONo92kJ7/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Thesis presentation slides</span>
+<a href="https://drive.google.com/file/d/18rnno-HH-YdxKABcAN5GLg5WONo92kJ7/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+<div class="media-video media-full">
+<video controls="" preload="none">
+<source src="assets/research/f1tenth/crashvideo.mp4" type="video/mp4"/>
+</video>
+<div class="vid-cap">F1TENTH crash during training</div>
+</div>
+<div class="media-img media-full" onclick="openLb('assets/research/f1tenth/Picture1.jpg','F1TENTH autonomous race car — ETH Zurich / ForzaETH')">
+<img alt="F1TENTH race car" loading="lazy" src="assets/research/f1tenth/Picture1.jpg" style="height:340px;"/>
+<div class="img-cap">F1TENTH autonomous race car — ETH Zurich / ForzaETH</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="card" id="lane-changing" data-place="zh">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">ETH Zurich · IDSC</span><span class="tag">Studies on Mechatronics</span><span class="tag">Prof. Emilio Frazzoli</span><span class="tag">2023–24</span></div>
+<div class="card-title">Review of Vehicle Lane Changing Models</div>
+<div class="card-preview">Critical analysis of classical, probabilistic, and AI-based lane-changing models for autonomous and mixed-traffic scenarios. Supervised by Prof. Emilio Frazzoli. Findings defended before PhD researchers and faculty.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>First academic research experience at the Institute for Dynamic Systems and Control (IDSC), ETH Zurich, within Studies on Mechatronics. Supervised by Prof. Emilio Frazzoli. Critically analyzed lane-change models for human-driven and autonomous vehicles, assessing relevance for mixed-traffic environments. Findings defended before PhD researchers and faculty at IDSC.</p>
+</div>
+</div>
+<div class="d-sec">
+<div class="d-label">Technical Highlights</div>
+<ul class="d-bullets">
+<li>Reviewed and categorized classical, probabilistic, and AI-based lane-changing models</li>
+<li>Evaluated suitability for ADAS and autonomous mixed-traffic deployment</li>
+<li>Identified limitations for real-world heterogeneous traffic scenarios</li>
+<li>Findings defended before PhD researchers and faculty at IDSC</li>
+</ul>
+</div>
+<div class="d-sec">
+<div class="d-label">Tools &amp; Technologies</div>
+<div class="tech-pills"><span class="tp">Literature Review</span><span class="tp">Autonomous Driving</span><span class="tp">Traffic Modeling</span><span class="tp">MATLAB</span></div>
+</div>
+<div class="d-sec">
+<div class="d-label">Media</div>
+<div class="media-grid">
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/1-VZFVFVkADHUHpvspNi8tIkDHfi99rkn/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Paper — Review of Vehicle Lane Changing Models</span>
+<a href="https://drive.google.com/file/d/1-VZFVFVkADHUHpvspNi8tIkDHfi99rkn/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/1LZyid4e9nI0K7nJunXfao_ypz9rREuFf/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Presentation slides — Review of Vehicle Lane Changing Models</span>
+<a href="https://drive.google.com/file/d/1LZyid4e9nI0K7nJunXfao_ypz9rREuFf/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</main>
+<footer class="foot" id="contact"><nav><a href="mailto:mlm2395@columbia.edu">Email</a><a href="https://www.linkedin.com/in/maxime-mob">LinkedIn</a><a href="https://github.com/mxmmbd">GitHub</a></nav><p class="fine">Maxime M · © 2025 · Columbia University</p></footer>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image" onclick="closeLb()"><button type="button" class="lb-close" aria-label="Close">×</button><img alt="" id="lb-img" src=""/><div class="lb-cap" id="lb-cap"></div></div>
+<script src="assets/js/cards.js"></script>
+<script src="assets/js/globe-bg.js"></script>
+</body>
+</html>

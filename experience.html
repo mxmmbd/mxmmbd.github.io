@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Experience — Maxime M</title>
+<meta name="description" content="Work experience, leadership, and education — from precision manufacturing and field robotics research to founding a student autonomous racing team.">
+<meta property="og:title" content="Work Experience — Maxime M">
+<meta property="og:description" content="Work experience, leadership, and education — from precision manufacturing and field robotics research to founding a student autonomous racing team.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mxmmbd.github.io/experience.html">
+<meta property="og:image" content="https://mxmmbd.github.io/assets/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script src="assets/js/transition.js"></script>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<noscript><style>.card-detail{display:block}.card-toggle,.card iframe{display:none}</style></noscript>
+</head>
+<body>
+<header class="bar"><a href="index.html"><strong>Maxime M</strong></a><nav aria-label="Main"><a href="projects.html">Projects</a><a href="research.html">Research</a><a href="experience.html" aria-current=page>Work Experience</a><a href="index.html#contact">Contact</a></nav></header>
+<main class="lp">
+  <div class="ph"><p class="kick">EXPERIENCE · 10</p><h1>Experience.</h1><p class="intro">Work experience, leadership, and education — from precision manufacturing and field robotics research to founding a student autonomous racing team.</p></div>
+  <section class="grp"><p class="kick">Work Experience · 5</p><div class="cards"><div class="card" id="dexmate" data-place="sc">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta">
+<span class="tag inst">Dexmate</span>
+<span class="tag">Work Experience</span>
+<span class="tag">Robotics Engineering Intern</span>
+<span class="tag">Humanoid Teleoperation &amp; Haptics</span>
+<span class="tag">May – Aug 2026</span>
+</div>
+<div class="card-title">Dexmate — Robotics Engineering Intern</div>
+<div class="card-preview">Built a bilateral haptic teleoperation exoskeleton for humanoid robotics, progressing from a single-joint control rig to a seven-joint wearable arm and dual-arm integration. Developed the haptic control architecture, eliminated false free-space resistance, and rendered simulated robot contact back to the operator in real time.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>During a 14-week robotics engineering internship at Dexmate, I developed a wearable bilateral teleoperation system for humanoid robotics. The exoskeleton mapped the operator's arm motion to a humanoid while providing haptic feedback — when the robot encountered contact or could not follow the commanded motion, the corresponding wearable joint pushed back against the operator.</p>
+<p>The central challenge was not simply moving the robot, but deciding what resistance the operator should feel. Directly reflecting estimated actuator torque produced noisy and unreliable behavior, so I tested several control approaches and developed a position-based impedance controller. Instead of relying on measured force, disagreement between the wearable and follower positions generated a controlled virtual spring-damper response. A single-joint hardware rig was used to tune and validate the approach before scaling it to the wearable system.</p>
+<p>Across eight proofs of concept, the project progressed from bench-top motor control to a seven-joint wearable arm, simulation-in-the-loop haptics, and dual-arm integration. I also worked across mechanical design, CAN communication, calibration, real-time software, safety logic, and system commissioning. Final demonstrations included feeling contact with a MuJoCo-simulated humanoid through the wearable and teleoperating the physical humanoid robot.</p>
+</div>
+</div>
+<div class="d-sec">
+<div class="d-label">Technical Highlights</div>
+<ul class="d-bullets">
+<li>Designed the wearable arm from the humanoid's kinematic model and URDF rather than proprietary robot CAD, including mechanical joint limits matched to the robot's usable workspace</li>
+<li>Developed a position-based impedance controller that renders a virtual spring-damper from wearable-to-follower position error instead of directly reflecting noisy estimated actuator torque</li>
+<li>Validated the control approach on a single-joint hardware rig: contact occurred at 64.8° versus 65.3° predicted, while the usable haptic torque limit was increased 50% from 0.70 to 1.05 N·m</li>
+<li>Eliminated false resistance during free motion: measured spurious haptic torque on the validation trajectory was reduced from 0.178 N·m to 0.000 N·m</li>
+<li>Scaled the controller from one joint to seven independent wearable joints running at a 50 Hz outer control loop, with haptic feedback demonstrated across all seven joints</li>
+<li>Integrated both wearable arms into the final system, with fourteen actuators communicating over a shared CAN network and a single operator-side tether</li>
+<li>Integrated a MuJoCo humanoid as the follower, increasing simulation communication from 60 to 250 Hz and reaching 2.21 ms median internal round-trip latency; simulated collisions generated resistance at the corresponding wearable joint</li>
+<li>Diagnosed real-time timing failures including coarse Windows timing that introduced ±25–35% error into velocity and filter calculations, plus thread starvation that reduced a nominal 250 Hz process to 48 Hz; corrected both before final integration</li>
+<li>Implemented safety behavior including operator-posture startup checks, reduced-torque arming, joint-limit haptic walls, stale-data detection, communication liveness checks, and torque clamping</li>
+</ul>
+</div>
+<div class="d-sec">
+<div class="d-label">Tools &amp; Technologies</div>
+<div class="tech-pills"><span class="tp">Python</span><span class="tp">MuJoCo</span><span class="tp">CAN Bus</span><span class="tp">SolidWorks</span><span class="tp">URDF</span><span class="tp">Haptic Feedback</span><span class="tp">Impedance Control</span><span class="tp">Real-Time Control</span><span class="tp">Embedded Systems</span><span class="tp">Mechatronics</span><span class="tp">Control Systems</span><span class="tp">C++ / Arduino</span></div>
+</div>
+<div class="d-sec"><div class="d-label">Media</div>
+<div class="media-grid">
+<!-- PHOTO 1: FINAL DUAL-ARM SYSTEM (HERO) -->
+<div class="media-img media-full" onclick="openLb('https://drive.google.com/thumbnail?id=1ny8W7Z32fdihVxkfMIQKvQnoGkwpiTlf&amp;sz=w1200','Final dual-arm wearable teleoperation system')">
+<img alt="Final dual-arm wearable teleoperation system" loading="lazy" src="https://drive.google.com/thumbnail?id=1ny8W7Z32fdihVxkfMIQKvQnoGkwpiTlf&amp;sz=w800" style="height:420px;"/>
+<div class="img-cap">Final dual-arm wearable teleoperation system — two seven-joint arms integrated into the one exoskelton teleoperation device</div>
+</div>
+<!-- PHOTO 2: COMPLETED SEVEN-JOINT ARM BEING WORN -->
+<div class="media-img" onclick="openLb('https://drive.google.com/thumbnail?id=1QUnjGwnPXsd0689Xb7veXKzWY-PpOl9P&amp;sz=w1200','Seven-joint wearable arm')" style="grid-column:1 / -1; justify-self:center; width:min(100%, 520px);">
+<img alt="Seven-joint wearable arm" loading="lazy" src="https://drive.google.com/thumbnail?id=1QUnjGwnPXsd0689Xb7veXKzWY-PpOl9P&amp;sz=w800"/>
+<div class="img-cap">Seven-joint wearable arm — mechanical integration, joint limits, wiring and operator fit</div>
+</div>
+<!-- VIDEO 1: MUJOCO CONTACT / HAPTIC FEEDBACK -->
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/11QanyviDMvzK6md3X0EWdmqgCeTFFnh0/preview" loading="lazy" style="width:100%;height:420px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">Simulation-in-the-loop haptics — contact with the virtual MuJoCo environment produces resistance to the physical exoskeleton joints</div>
+</div>
+<div class="media-img media-full" onclick="openLb('https://drive.google.com/thumbnail?id=12svM_zBROL-735smS5_r3ftwCb4tOWt6&amp;sz=w1200','Teleoperating the physical humanoid')">
+<img alt="Teleoperating the physical humanoid" loading="lazy" src="https://drive.google.com/thumbnail?id=12svM_zBROL-735smS5_r3ftwCb4tOWt6&amp;sz=w800" style="height:360px;"/>
+<div class="img-cap">Final teleoperation demonstration — commanding the physical Vega U with the exoskeleton</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="card" id="sbb" data-place="rk">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">HSLU · Swiss Federal Railways (SBB)</span><span class="tag">Work Experience</span><span class="tag">Prof. Bjoern Jensen</span><span class="tag">AI &amp; Robotics Researcher</span><span class="tag">Sep 2024 – Jan 2025</span></div>
+<div class="card-title">HSLU / SBB — AI &amp; Robotics Researcher</div>
+<div class="card-preview">Real-time rail detection for an autonomous maintenance robot. 97.8% accuracy at 30 FPS. Sensor hardware iterated across three design cycles. Presented at Swiss Robotics Day 2024.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>Research at the AI &amp; Robotics Lab, HSLU, in collaboration with Swiss Federal Railways (SBB). Supervised by Prof. Björn Jensen. Built a real-time rail detection system for an autonomous rail-maintenance robot performing vegetation management without entering active tracks.</p>
+<p>ROS 2-based pipeline: 97% validation accuracy / 80% external accuracy in one framing, 97.8% at 30 FPS in deployment. Presented at Swiss Robotics Day 2024, Basel. Sensor mounting hardware iterated across three cycles — PLA → geometry redesign + PETG + damping isolation. UR3e mounting assembly with Raspberry Pi and RealSense D435 designed and prototyped, solving cable routing and alignment across full arm range of motion.</p>
+</div>
+</div>
+<div class="d-sec">
+<div class="d-label">Technical Highlights</div>
+<ul class="d-bullets">
+<li>97% validation / 80% external accuracy; 97.8% at 30 FPS in deployment</li>
+<li>ROS 2 pipeline with real-time RViz2 visualization</li>
+<li>Sensor mounts: 3 iterations — PLA → PETG + geometry + damping</li>
+<li>UR3e assembly: Raspberry Pi + RealSense D435; cable routing and alignment solved</li>
+<li>Presented at Swiss Robotics Day 2024, Basel</li>
+<li>Collected and annotated rail detection dataset under live field conditions</li>
+<li>Trained and validated binary classification model: 97% validation accuracy, 80% external accuracy, 97.8% at 30 FPS in deployment</li>
+<li>Integrated Intel RealSense D435 and Raspberry Pi with UR3e arm via ROS 2; real-time visualization in RViz2</li>
+<li>CAD in Fusion 360</li>
+</ul>
+</div>
+<div class="d-sec">
+<div class="d-label">Tools &amp; Technologies</div>
+<div class="tech-pills"><span class="tp">ROS 2</span><span class="tp">Intel RealSense D435</span><span class="tp">UR3e</span><span class="tp">LiDAR</span><span class="tp">RViz2</span><span class="tp">Gazebo</span><span class="tp">Computer Vision</span><span class="tp">Fusion 360</span><span class="tp">PETG / PLA</span><span class="tp">Raspberry Pi</span></div>
+</div>
+<div class="d-sec">
+<div class="d-label">Media</div>
+<div class="media-grid">
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/1vkysMYeiB8d33t4Ifcc6u-Rh3P-hQrlm/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Packbot overview poster</span>
+<a href="https://drive.google.com/file/d/1vkysMYeiB8d33t4Ifcc6u-Rh3P-hQrlm/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/1PeAoaaglXcP14YkTQy1DuoXB9goLG5D4/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Classification model slides</span>
+<a href="https://drive.google.com/file/d/1PeAoaaglXcP14YkTQy1DuoXB9goLG5D4/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/1eFWxzsxdvijDPzeVw7k6w_quznNvLj9w/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">Packbot real-time rail detection demo — December 2024</div>
+</div>
+<div class="media-img" onclick="openLb('https://drive.google.com/thumbnail?id=16WQJXv-u2qC305aWJyFkYelqkFmEa6ES&amp;sz=w1200','Field data collection — rail detection dataset')">
+<img alt="Field data collection" loading="lazy" src="https://drive.google.com/thumbnail?id=16WQJXv-u2qC305aWJyFkYelqkFmEa6ES&amp;sz=w800"/>
+<div class="img-cap">Field data collection — rail detection dataset</div>
+</div>
+<div class="media-img" onclick="openLb('https://drive.google.com/thumbnail?id=1CSW1ThECIKyh1i6ObjKlTvEXPdztpXat&amp;sz=w1200','Real-time detection system running on the Packbot')">
+<img alt="Real-time implementation" loading="lazy" src="https://drive.google.com/thumbnail?id=1CSW1ThECIKyh1i6ObjKlTvEXPdztpXat&amp;sz=w800"/>
+<div class="img-cap">Real-time detection on the Packbot</div>
+</div>
+<div class="media-img" onclick="openLb('https://drive.google.com/thumbnail?id=1r2XbOJ-9mC2jexER5TgSWB6cknuBxLAr&amp;sz=w1200','Swiss Robotics Day 2024 — HSLU stand')">
+<img alt="Swiss Robotics Day 2024" loading="lazy" src="https://drive.google.com/thumbnail?id=1r2XbOJ-9mC2jexER5TgSWB6cknuBxLAr&amp;sz=w800"/>
+<div class="img-cap">Swiss Robotics Day 2024 — HSLU stand</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="card" id="ise" data-place="ch">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">IS Engineering AG</span><span class="tag">Assistant Mechanical Engineer</span><span class="tag">Jun 2022 – Sep 2023</span></div>
+<div class="card-title">IS Engineering AG — Assistant Mechanical Engineer</div>
+<div class="card-preview">CAD modeling, manufacturing drawings, and tolerance analysis for industrial glass handling systems. VCD tong head — 12% material reduction preserving load-bearing geometry.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>Part-time role at IS Engineering AG, a manufacturer of specialized glass handling equipment supplying clients across Europe and the Middle East. Worked directly with the Technical Director on mechanical design and failure analysis of the Take-Out Arm system for industrial glass production machinery — the VCD tong head transports freshly blown glass from blowing station to conveyor in continuous automated production cycles.</p>
+<p>Produced CAD models and production-level manufacturing drawings using Creo with full GD&amp;T callouts, applied tolerance analysis and design-for-assembly principles across components through the full design-to-production cycle.</p>
+</div>
+</div>
+<div class="d-sec">
+<div class="d-label">Technical Highlights</div>
+<ul class="d-bullets">
+<li>Diagnosed recurring failures in legacy takeout arm mechanisms: keyway backlash causing gearbox damage, end-stop wear variability, and end-stop fracture under high-speed impact loads</li>
+<li>Redesigned gearbox keys to eliminate keyway snapping; validated through design iterations before release</li>
+<li>Redesigned VCD tong head geometry: 12% material reduction while maintaining load-bearing performance</li>
+<li>Produced manufacturing drawings in Creo with full GD&amp;T callouts for components going to production</li>
+</ul>
+</div>
+<div class="d-sec">
+<div class="d-label">Tools &amp; Technologies</div>
+<div class="tech-pills"><span class="tp">Creo / Pro Engineer</span><span class="tp">CAD</span><span class="tp">GD&amp;T</span><span class="tp">Manufacturing Drawings</span><span class="tp">Tolerance Analysis</span><span class="tp">DFA</span><span class="tp">Industrial Systems</span></div>
+</div>
+<div class="d-sec">
+<div class="d-label">Media</div>
+<div class="media-grid">
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/17jzW4khm7SUyGAtazvebB6hx8JU4lTcM/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>VCD Features &amp; Benefits</span>
+<a href="https://drive.google.com/file/d/17jzW4khm7SUyGAtazvebB6hx8JU4lTcM/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+<div class="media-pdf media-full">
+<iframe data-src="https://drive.google.com/file/d/1DoyRk8x7uDq5SrNmbZS5WKgOq833T02p/preview" loading="lazy" style="width:100%;height:680px;border:none;display:block" title="Embedded media"></iframe>
+<div class="media-pdf-bar">
+<span>Best Features Take-Out</span>
+<a href="https://drive.google.com/file/d/1DoyRk8x7uDq5SrNmbZS5WKgOq833T02p/view" target="_blank">↗ Open in Drive</a>
+</div>
+</div>
+<div class="media-video media-full">
+<iframe allowfullscreen="" data-src="https://drive.google.com/file/d/1k4kTtMmmODoor73K7RTPyiAl_QpN0cVE/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
+<div class="vid-cap">VCD TG5 — product demonstration</div>
+</div>
+<div class="media-video media-full">
+<video controls playsinline preload="none">
+<source src="assets/work/ise/VCD%20TG425%20Gerresheimer%20Lohr%202024-04-10.mp4" type="video/mp4"/>
+</video>
+<div class="vid-cap">VCD TG425 — Gerresheimer Lohr installation</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="card" id="zurrer" data-place="ch">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">Theodor Zürrer AG</span><span class="tag">Polymechanic Intern</span><span class="tag">Jan – Feb 2021</span></div>
+<div class="card-title">Theodor Zürrer AG — Polymechanic Intern</div>
+<div class="card-preview">Precision machining at a high-volume gear manufacturer. 200+ housing covers, 700+ shafts, 900+ worm wheels; 300+ gearbox assemblies.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>Internship in the gearbox production team at Theodor Zürrer AG. Progressed from supervised CNC operation to independently programming machines; operated to tolerances as tight as 0.02 mm on precision setups. Produced 200+ housing covers, 700+ shafts, 900+ worm wheels, and assembled 50+ worm gearboxes through full process including bearing press-fits, torque verification, and backlash measurement.</p>
+<p>Applied the full range of manufacturing processes hands-on: turning, milling, drilling, grinding, honing, threading, welding, soldering, heat treatment, and mechanical assembly. Contributed to metrology and materials testing including hardness and tensile testing.</p>
+</div>
+</div>
+<div class="d-sec">
+<div class="d-label">Tools &amp; Technologies</div>
+<div class="tech-pills"><span class="tp">CNC Milling</span><span class="tp">CNC Turning</span><span class="tp">Conventional Machining</span><span class="tp">Gearbox Assembly</span><span class="tp">Heat Treatment</span><span class="tp">QC / Metrology</span><span class="tp">Precision Measurement</span></div>
+</div> </div>
+</div><div class="card" id="bitcoin" data-place="ch">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">Bitcoin Suisse AG</span><span class="tag">Product Development Intern</span><span class="tag">Jan – Feb 2022</span></div>
+<div class="card-title">Bitcoin Suisse AG — Product Development Intern</div>
+<div class="card-preview">Technical analysis of blockchain tokens, MIS reporting automation, cold-storage infrastructure support.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose"><p>Conducted technical analysis of emerging blockchain tokens, delivered structured reports for internal evaluation, automated MIS reporting for portfolio allocation tracking, and supported cold-storage infrastructure validation.</p></div>
+</div>
+</div>
+</div></div></section><section class="grp"><p class="kick">Leadership &amp; Extracurricular · 3</p><div class="cards"><div class="card" id="racing" data-place="ny">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">Columbia University</span><span class="tag">Co-Founder &amp; Lead</span><span class="tag">2025 – 2026</span></div>
+<div class="card-title">Columbia Engineering Autonomous Racing Team — Co-Founder</div>
+<div class="card-preview">Co-founded Columbia's autonomous racing team. 30+ members across six technical divisions. Active collaboration with TU Delft on simulation and autonomy stack development. Provided students with ROS bags and other datasets for different SLAM and control projects.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose">
+<p>Co-founded Columbia's autonomous racing team; led perception, planning, and simulation teams on a ROS 2-based platform. Recruited 30+ members across six technical divisions: Control, Integration, Path &amp; State Planning, Perception, Simulation, and State Estimation.</p>
+<p>Built state estimation models for figure-eight and slalom trajectories; developed cone detection pipelines validated across ROS bag datasets from multiple racing teams. Provided students with ROS bags and other datasets to work on different SLAM and control problems. Led software integration with TU Delft vehicle platform, targeting summer 2026 real-world deployment.</p>
+</div>
+</div>
+</div>
+</div><div class="card" id="army" data-place="ch">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">Swiss Armed Forces</span><span class="tag">Lead Squadron Soldier</span><span class="tag">Jan – May 2025</span></div>
+<div class="card-title">Swiss Armed Forces — Lead Squadron Soldier</div>
+<div class="card-preview">Telecommunications Division. Field communication deployment, secure network configuration. Multilingual coordination. C1 driver certification.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose"><p>Lead Squadron Soldier, Telecommunications Division. Deployed and operated field communication systems, configured secure networks, maintained real-time reporting under time-critical conditions. Multilingual coordination (German, French, English). Certified C1 driver, vehicles up to 3.5 tons.</p></div>
+</div>
+</div>
+</div><div class="card" id="soar" data-place="ch">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">SOAR</span><span class="tag">Member &amp; Fundraising Organizer</span><span class="tag">2014 – 2020</span></div>
+<div class="card-title">SOAR — Member &amp; Fundraising Organizer</div>
+<div class="card-preview">Member of SOAR Switzerland. Organized fundraising events supporting education, dental care, and safe housing in Armenia.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec">
+<div class="d-label">Overview</div>
+<div class="d-prose"><p>Member of the Swiss branch of SOAR, a charitable organization supporting vulnerable communities. Organized annual fundraising events supporting dental care, clothing, teacher salaries, safe housing for at-risk young women, and university tuition in Armenia.</p></div>
+</div>
+</div>
+</div></div></section><section class="grp"><p class="kick">Education · 2</p><div class="cards"><div class="card" id="ms-columbia" data-place="ny">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">Columbia University</span><span class="tag">New York, NY</span><span class="tag">Aug 2025 – Dec 2026</span></div>
+<div class="card-title">MS in Mechanical Engineering</div>
+<div class="card-preview">Concentration: Robotics &amp; Control — click to see coursework.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec"><div class="d-label">Concentration</div><div class="d-prose"><p>Robotics &amp; Control</p></div></div>
+<div class="d-sec">
+<div class="d-label">Coursework</div>
+<ul class="edu-courses">
+<li>Introduction to Robotics</li><li>Industrial Automation</li><li>Rapid Prototyping for Aerospace</li><li>Robot Learning</li><li>Reinforcement Learning</li><li>Introduction to Probability and Statistics</li>
+</ul>
+</div>
+</div>
+</div><div class="card" id="bsc-eth" data-place="zh">
+<div class="card-header">
+<div class="card-main">
+<div class="card-meta"><span class="tag inst">ETH Zurich</span><span class="tag">Switzerland</span><span class="tag">Sep 2020 – Sep 2024</span></div>
+<div class="card-title">BSc in Mechanical Engineering</div>
+<div class="card-preview">Concentration: Mechatronics &amp; Robotics — click to see coursework.</div>
+</div>
+<div class="card-toggle">+</div>
+</div>
+<div class="card-detail">
+<div class="d-sec"><div class="d-label">Concentration</div><div class="d-prose"><p>Mechatronics &amp; Robotics</p></div></div>
+<div class="d-sec">
+<div class="d-label">Coursework</div>
+<ul class="edu-courses">
+<li>CAD</li><li>Material Science</li><li>Werkstoffe und Fertigung 1 &amp; 2</li><li>Mechanics I &amp; II</li><li>Dynamics</li><li>Control Systems I &amp; II</li><li>Embedded Systems</li><li>Studies on Mechatronics</li><li>Computational Methods for Engineering Applications</li><li>Signals &amp; Systems</li><li>Linear Algebra I &amp; II</li><li>Calculus I, II &amp; III</li><li>Dimensioning &amp; Tolerancing 1 &amp; 2</li><li>Thermodynamics I, II &amp; III</li><li>Fluid Dynamics I &amp; II</li><li>Electrotechnik</li><li>Physics I &amp; II</li>
+</ul>
+</div>
+</div>
+</div></div></section>
+</main>
+<footer class="foot" id="contact"><nav><a href="mailto:mlm2395@columbia.edu">Email</a><a href="https://www.linkedin.com/in/maxime-mob">LinkedIn</a><a href="https://github.com/mxmmbd">GitHub</a></nav><p class="fine">Maxime M · © 2025 · Columbia University</p></footer>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image" onclick="closeLb()"><button type="button" class="lb-close" aria-label="Close">×</button><img alt="" id="lb-img" src=""/><div class="lb-cap" id="lb-cap"></div></div>
+<script src="assets/js/cards.js"></script>
+<script src="assets/js/globe-bg.js"></script>
+</body>
+</html>
