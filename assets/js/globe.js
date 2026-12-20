@@ -1,4 +1,4 @@
-/ Globe column, place context and the end-of-page map. One globe, one moving thing at a time.
+// Globe column, place context and the end-of-page map. One globe, one moving thing at a time.
 (()=>{
 'use strict'
 const heroEl=document.getElementById('hero'),HERO=heroEl&&heroEl.getAttribute('hero')==='still'?'still':'story',GLOBE=heroEl&&heroEl.getAttribute('globe')==='end'?'end':'beside'
