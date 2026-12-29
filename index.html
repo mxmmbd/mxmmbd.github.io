@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Maxime M — Robotics Engineer</title>
-<meta name="description" content="MS student in Mechanical Engineering at Columbia University, focused on robotics, robot learning, and hardware systems.">
+<meta name="description" content="MSc graduate in Mechanical Engineering from Columbia University, focused on robotics, robot learning, and hardware systems.">
 <meta property="og:title" content="Maxime M — Robotics Engineer">
-<meta property="og:description" content="MS student in Mechanical Engineering at Columbia University, focused on robotics, robot learning, and hardware systems.">
+<meta property="og:description" content="MSc graduate in Mechanical Engineering from Columbia University, focused on robotics, robot learning, and hardware systems.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mxmmbd.github.io/">
 <meta property="og:image" content="https://mxmmbd.github.io/assets/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/js/transition.js"></script>
+<script src="assets/js/transition.js?v=20261229f"></script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/home.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=20261229f">
+<link rel="stylesheet" href="assets/css/home.css?v=20261229g">
 <noscript><style>#work-light{display:block}#bar{opacity:1;visibility:visible;pointer-events:auto}#where{display:none}</style></noscript>
 </head>
 <body>
@@ -27,7 +27,7 @@
   <h2>Featured Work</h2>
   <ul><li>Humanoid Teleoperation Exoskeleton</li><li>VLA Fine-Tuning — Two-Finger Robotic Hand</li><li>SBB Packbot — Rail Maintenance Robot</li><li>F1TENTH, ForzaETH: Autonomous Racing</li><li>MiniBEE — Manipulator Kinematic Optimization</li></ul>
 </hybrid-teleoperation>
-<script>{const e=document.getElementById('hero');if(e.getAttribute('hero')==='still')document.documentElement.classList.add('is-still');if(e.getAttribute('globe')==='end')document.documentElement.classList.add('is-end')}</script>
+<script>{document.documentElement.classList.add('js');const e=document.getElementById('hero');if(e.getAttribute('hero')==='still')document.documentElement.classList.add('is-still');if(e.getAttribute('globe')==='end')document.documentElement.classList.add('is-end')}</script>
 <span id="work"></span>
 
 <section id="work-light" class="sec col" aria-labelledby="wl">
@@ -43,14 +43,16 @@
 
 <section id="about" class="sec col about" data-place="ny" data-label="Columbia University">
   <p class="kick">Robotics Engineer</p>
-  <p class="bio2">MS student in Mechanical Engineering at Columbia University, focused on robotics, robot learning, and hardware systems. My work spans mechanical design, embedded electronics, sensor integration, and real-world testing — across autonomous race cars, field robotics, robotic manipulators, and industrial automation. I am interested in robotics, autonomous systems, and hardware-focused engineering roles.</p>
+  <p class="bio2">MSc graduate in Mechanical Engineering from Columbia University, focused on robotics, robot learning, and hardware systems. My work spans mechanical design, embedded electronics, sensor integration, and real-world testing — across autonomous race cars, field robotics, robotic manipulators, and industrial automation. I am interested in robotics, autonomous systems, and hardware-focused engineering roles.</p>
   <p class="links"><a href="#contact">Get in touch</a><a href="https://www.linkedin.com/in/maxime-mob">LinkedIn</a><a href="https://github.com/mxmmbd">GitHub</a><a href="mailto:mlm2395@columbia.edu">Email</a><a href="projects.html">Projects →</a></p>
   <p class="kick" id="skills" style="margin-top:72px">Skills &amp; Tools</p>
   <dl class="skills">
-    <dt>Engineering</dt><dd>Mechanical Design · Prototyping · Mechatronics · System Integration · Testing &amp; Validation · Tolerance Analysis</dd>
-    <dt>Robotics &amp; AI</dt><dd>ROS 1/2 · Gazebo · MoveIt · MuJoCo · Genesis · Computer Vision · Reinforcement Learning · PPO · Sim-to-Real</dd>
-    <dt>Embedded</dt><dd>STM32 · RP2040 · Raspberry Pi · Arduino · Custom PCB · Power Electronics</dd>
-    <dt>Software</dt><dd>Python · C++ · MATLAB · Fusion 360 · Siemens NX · Creo</dd>
+    <dt>Mechanical</dt><dd>Mechanism Design · SolidWorks · Siemens NX · Creo · Fusion 360 · GD&amp;T · Tolerance Analysis · DFM/DFA · CNC Machining · 3D Printing</dd>
+    <dt>Robotics</dt><dd>ROS 1/2 · MoveIt · URDF · Kinematics · Impedance Control · Haptics · Teleoperation · System Integration · Testing &amp; Validation</dd>
+    <dt>Learning &amp; AI</dt><dd>PyTorch · LeRobot · VLA Fine-Tuning · Imitation Learning · Reinforcement Learning (PPO) · Sim-to-Real · Computer Vision</dd>
+    <dt>Simulation</dt><dd>MuJoCo · Genesis · Gazebo · Gymnasium</dd>
+    <dt>Embedded</dt><dd>STM32 · RP2040 · Arduino · Raspberry Pi · CAN Bus · Custom PCB (Altium) · Sensor Integration · Power Electronics</dd>
+    <dt>Software</dt><dd>Python · C++ · MATLAB · Linux · Git</dd>
   </dl>
 </section>
 
@@ -58,8 +60,15 @@
   <nav class="choose" aria-label="Choose a section"><a href="projects.html">Projects<span aria-hidden="true">→</span></a><a href="research.html">Research<span aria-hidden="true">→</span></a><a href="experience.html">Work Experience<span aria-hidden="true">→</span></a></nav>
   <p class="kick">Education</p>
   <div class="rows">
-    <a class="row xrow" href="experience.html?open=ms-columbia#ms-columbia" data-place="ny" data-label="Columbia University · Aug 2025 – Dec 2026"><span class="y" style="text-align:left">Aug 2025 – Dec 2026</span><span><span class="t">MS in Mechanical Engineering</span><span class="m sub">Columbia University · New York, NY</span></span></a>
-    <a class="row xrow" href="experience.html?open=bsc-eth#bsc-eth" data-place="zh" data-label="ETH Zurich · Sep 2020 – Sep 2024"><span class="y" style="text-align:left">Sep 2020 – Sep 2024</span><span><span class="t">BSc in Mechanical Engineering</span><span class="m sub">ETH Zurich · Switzerland</span></span></a>
+    <button type="button" class="row xrow" aria-expanded="false" aria-controls="edu-ny" data-place="ny" data-label="Columbia University · Aug 2025 – Dec 2026" data-school><span class="y" style="text-align:left">Aug 2025 – Dec 2026</span><span><span class="t">MSc in Mechanical Engineering</span><span class="m sub">Columbia University · New York, NY</span></span></button>
+    <div class="edu-more" id="edu-ny"><div><a href="experience.html?open=ms-columbia#ms-columbia">Courses and details <span aria-hidden="true">→</span></a></div></div>
+    <button type="button" class="row xrow" aria-expanded="false" aria-controls="edu-zh" data-place="zh" data-label="ETH Zurich · Sep 2020 – Sep 2024" data-school><span class="y" style="text-align:left">Sep 2020 – Sep 2024</span><span><span class="t">BSc in Mechanical Engineering</span><span class="m sub">ETH Zurich · Switzerland</span></span></button>
+    <div class="edu-more" id="edu-zh"><div><a href="experience.html?open=bsc-eth#bsc-eth">Courses and details <span aria-hidden="true">→</span></a></div></div>
+  </div>
+  <p class="kick aw-kick">Awards</p>
+  <div class="rows aw">
+    <div class="row xrow"><span class="y" style="text-align:left">2026</span><span><span class="t">Second Place, Graduate Challenge</span><span class="m sub">Fast Pitch · Columbia Engineering</span></span></div>
+    <div class="row xrow"><span class="y" style="text-align:left">2026</span><span><span class="t">Graduate Scholarship</span><span class="m sub">Armenian Professional Society</span></span></div>
   </div>
 </section>
 
@@ -70,13 +79,14 @@
   <div class="places" id="places"></div>
 </section>
 </main>
-<footer id="contact"><div class="contact"><p class="kick">Contact</p><h2 class="c-head">Let's build<br><em>something real.</em></h2><p class="c-sub">Open to robotics, hardware, and autonomous systems roles. Always happy to talk engineering, research, or interesting problems.</p></div><nav><a href="mailto:mlm2395@columbia.edu">Email</a><a href="https://www.linkedin.com/in/maxime-mob">LinkedIn</a></nav><p class="fine">Maxime M · © 2025 · Columbia University</p></footer>
+<footer id="contact"><div class="contact"><p class="kick">Contact</p><h2 class="c-head">Let's build<br><em>something real.</em></h2><p class="c-sub">Open to robotics, hardware, and autonomous systems roles. Always happy to talk engineering, research, or interesting problems.</p></div><nav><a href="mailto:mlm2395@columbia.edu">Email</a><a href="https://www.linkedin.com/in/maxime-mob">LinkedIn</a></nav><p class="fine">Maxime M · © 2026 · Columbia University<br>Coastlines: Natural Earth · Buildings and tracks: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p></footer>
 
 <div id="globe" class="globe" aria-hidden="true"><div class="stack"><svg id="g-lines" viewBox="0 0 400 400"></svg><div class="label" id="g-label"></div></div></div>
 <div id="globe-dots" class="globe" aria-hidden="true"><div class="stack"><svg id="g-dots" viewBox="0 0 400 400"></svg></div></div>
+<div id="globe-campus" class="globe" aria-hidden="true"><div class="stack"><canvas id="g-campus"></canvas></div></div>
 
-<script src="assets/js/data.js"></script>
-<script src="assets/js/hybrid-02.js"></script>
-<script src="assets/js/globe.js"></script>
+<script src="assets/js/data.js?v=20261229g"></script>
+<script src="assets/js/hybrid-02.js?v=20261229f"></script>
+<script src="assets/js/globe.js?v=20261229f"></script>
 </body>
 </html>

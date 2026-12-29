@@ -11,10 +11,10 @@
 <meta property="og:url" content="https://mxmmbd.github.io/projects.html">
 <meta property="og:image" content="https://mxmmbd.github.io/assets/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<script src="assets/js/transition.js"></script>
+<script src="assets/js/transition.js?v=20261229f"></script>
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/fonts.css?v=20261229f">
+<link rel="stylesheet" href="assets/css/site.css?v=20261229g">
 <noscript><style>.card-detail{display:block}.card-toggle,.card iframe{display:none}</style></noscript>
 </head>
 <body>
@@ -34,16 +34,16 @@
 <div class="d-sec">
 <div class="d-label">Overview</div>
 <div class="d-prose">
-<p>Developed in Robotic Studio at Columbia University (Creative Machines Lab, Prof. Hod Lipson). Working from a servo kit and open design brief, the project produced a spider-inspired 8-legged crawling robot using a Klann linkage mechanism. Two actuated arms drive the full 8-legged structure. Designed in Fusion 360, fabricated on a Bambu Lab printer with a 0.4 mm nozzle.</p>
+<p>Developed in Robotic Studio at Columbia University (Creative Machines Lab, Prof. Hod Lipson). Working from a servo kit and open design brief, the project produced a spider-inspired 8-legged crawling robot using a Klann linkage mechanism. It uses six servos: two each drive a Klann linkage mechanism that moves the legs, and the other four adjust the position of the body. Designed in Fusion 360, fabricated on a Bambu Lab printer with a 0.4 mm nozzle.</p>
 <p>Two full redesign cycles completed: the first addressed material distribution and joint tolerances; the second resolved mechanical binding from unavailable ideal fastener sizes. Final joint tolerances: 0.4–0.8 mm. Electronics soldered and integrated throughout.</p>
 </div>
 </div>
 <div class="d-sec">
 <div class="d-label">Technical Highlights</div>
 <ul class="d-bullets">
-<li>Klann linkage 8-legged mechanism driven by two servo arms; designed in Fusion 360</li>
+<li>8-legged Klann linkage locomotion, each mechanism driven by its own servo; designed in Fusion 360</li>
 <li>Two redesign cycles: material reduction + tolerance improvement; fastener binding resolution</li>
-<li>Platform: 6 servos, Raspberry Pi, IMU; electronics soldered on-board</li>
+<li>Platform: 6 servos (2 for the legs, 4 for body position), Raspberry Pi, IMU; electronics soldered on-board</li>
 <li>Designed press-fit interface to servo output gears at 0.15 mm interference; two iterations to achieve retention under full robot weight without gear damage</li>
 <li>State-based locomotion controller on Raspberry Pi: forward gait, crab walk, and terrain-adaptive reorientation; IMU-driven threshold logic across three body joints for stability on inclined terrain</li>
 <li>Gait optimization: random search, hill climber, parallel mutation hill climber</li>
@@ -137,7 +137,7 @@
 <div class="card-main">
 <div class="card-meta"><span class="tag inst">Columbia University · Stark Lab</span><span class="tag">Prof. Evan Lerner</span><span class="tag">Spring 2026</span></div>
 <div class="card-title">Space Rover Platform</div>
-<div class="card-preview">Ground-up rover with Ackermann steering and 50 Hz closed-loop control on RP2040. Solved 3–5 A motor current spikes through capacitive decoupling and isolated regulated power rails.</div>
+<div class="card-preview">Ground-up teleoperated rover with differential drive: an Arduino runs the closed-loop motor control and a Raspberry Pi runs ROS 2. Solved 3–5 A motor current spikes through capacitive decoupling and isolated regulated power rails.</div>
 </div>
 <div class="card-toggle">+</div>
 </div>
@@ -160,7 +160,7 @@
 </div>
 <div class="d-sec">
 <div class="d-label">Tools &amp; Technologies</div>
-<div class="tech-pills"><span class="tp">RP2040</span><span class="tp">Raspberry Pi</span><span class="tp">DC Motors</span><span class="tp">ROS 2</span><span class="tp">Ackermann Steering</span><span class="tp">Power Electronics</span><span class="tp">C++</span></div>
+<div class="tech-pills"><span class="tp">Arduino</span><span class="tp">Raspberry Pi</span><span class="tp">DC Motors</span><span class="tp">ROS 2</span><span class="tp">Differential Drive</span><span class="tp">Power Electronics</span><span class="tp">C++</span></div>
 </div>
 <div class="d-sec">
 <div class="d-label">Media</div>
@@ -179,7 +179,7 @@
 
 </div><div class="media-video media-full">
 <iframe allowfullscreen="" data-src="https://drive.google.com/file/d/14HXx1FNy7QZjPoVVPoFwDfiVqDfX6EEC/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
-<div class="vid-cap">Video documenting the building process and final Rover driving cababilities </div>
+<div class="vid-cap">Video documenting the building process and final Rover driving capabilities </div>
 </div><div class="media-video media-full">
 <iframe allowfullscreen="" data-src="https://drive.google.com/file/d/1BLm312T53gwXQDysqfJ9dTCc30nIT3KJ/preview" loading="lazy" style="width:100%;height:360px;border:none;display:block" title="Embedded media"></iframe>
 <div class="vid-cap">Real-time teleoperation of a differential-drive rover using ROS 2. Keyboard commands are sent from a Raspberry Pi to an Arduino-based motor controller, which executes closed-loop control with encoder feedback.</div>
@@ -208,7 +208,7 @@
 <ul class="d-bullets">
 <li>3D-printed conveyor powered by DC motors; CAD-designed for repeatable transport</li>
 <li>Arduino-based motor controller for conveyor belt speed, direction, and stop control</li>
-<li style="margin-top:0.6rem;list-style:none;padding-left:0;color:var(--muted);font-size:0.78rem;letter-spacing:0.06em;text-transform:uppercase;">Final Project</li>
+
 <li>Web-based HMI via Tornado framework; QR code detection pipeline with autonomous stop and LED response</li>
 <li>Ultrasonic sensing + servo ejection gate for oversized objects</li>
 <li>Running trained vision model for real-time three-class classification</li>
@@ -217,7 +217,7 @@
 </div>
 <div class="d-sec">
 <div class="d-label">Tools &amp; Technologies</div>
-<div class="tech-pills"><span class="tp">Raspberry Pi</span><span class="tp">Computer Vision</span><span class="tp">Ardunio</span><span class="tp">DC Motors</span><span class="tp">Servo Actuation</span><span class="tp">3D Printing</span><span class="tp">CAD</span></div>
+<div class="tech-pills"><span class="tp">Raspberry Pi</span><span class="tp">Computer Vision</span><span class="tp">Arduino</span><span class="tp">DC Motors</span><span class="tp">Servo Actuation</span><span class="tp">3D Printing</span><span class="tp">CAD</span></div>
 </div>
 <div class="d-sec">
 <div class="d-label">Media</div>
@@ -349,9 +349,9 @@
 </div>
 </div></div>
 </main>
-<footer class="foot" id="contact"><nav><a href="mailto:mlm2395@columbia.edu">Email</a><a href="https://www.linkedin.com/in/maxime-mob">LinkedIn</a><a href="https://github.com/mxmmbd">GitHub</a></nav><p class="fine">Maxime M · © 2025 · Columbia University</p></footer>
+<footer class="foot" id="contact"><nav><a href="mailto:mlm2395@columbia.edu">Email</a><a href="https://www.linkedin.com/in/maxime-mob">LinkedIn</a><a href="https://github.com/mxmmbd">GitHub</a></nav><p class="fine">Maxime M · © 2026 · Columbia University</p></footer>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image" onclick="closeLb()"><button type="button" class="lb-close" aria-label="Close">×</button><img alt="" id="lb-img" src=""/><div class="lb-cap" id="lb-cap"></div></div>
-<script src="assets/js/cards.js"></script>
-<script src="assets/js/globe-bg.js"></script>
+<script src="assets/js/cards.js?v=20261229f"></script>
+<script src="assets/js/globe-bg.js?v=20261229f"></script>
 </body>
 </html>

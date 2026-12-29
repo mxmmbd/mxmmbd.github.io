@@ -688,6 +688,20 @@ class HybridTeleoperation extends HTMLElement {
   #guide{bottom:calc(var(--bar) + .6% + 40px)}
   @media(max-width:560px){#stage{--bar:56px}#choose a{justify-content:center;padding:0 4px}#choose a span{display:none}#intro,#jump{bottom:calc(var(--bar) + 16px)}}
   @media(max-height:540px){#jump{bottom:var(--bar)}}
+  /* scroll cue: a drop of signal runs down the seam, between two words set like ROBOTICS | ENGINEER */
+  #cue{position:absolute;z-index:2;left:50%;bottom:var(--bar);width:230px;height:120px;margin:0 0 0 -115px;padding:0;clip-path:inset(-60px 0 0 0);font:600 14px/1 "IBM Plex Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  #cue span{position:absolute;top:88px;transition:transform .25s}
+  #cue .l{right:calc(50% + 16px);color:#191a17}
+  #cue .r{left:calc(50% + 16px);color:#f5f2e9}
+  #cue:hover .l{transform:translateX(-4px)}#cue:hover .r{transform:translateX(4px)}
+  #cue i{position:absolute;left:50%;top:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#f45a19;animation:cue 2.2s cubic-bezier(.6,0,.25,1) infinite}
+  #cue i::before{content:"";position:absolute;left:3px;bottom:6px;width:6px;height:44px;border-radius:3px;background:linear-gradient(transparent,#f45a19)}
+  @keyframes cue{0%{transform:translateY(-10px);opacity:0}20%{opacity:1}72%{opacity:1}100%{transform:translateY(122px);opacity:0}}
+  #cue.still i{animation:none;transform:translateY(89px)}
+  @media(max-width:560px){#cue{bottom:calc(var(--bar) + 54px)}}
+  @media(max-height:700px){#cue span{top:95px}}
+  @media(max-height:540px){#cue{display:none}}
+  @media(prefers-reduced-motion:reduce){#cue i{animation:none;transform:translateY(89px)}#cue span{transition:none}}
   @media(max-width:800px) and (max-height:540px){#nav{display:none}} /* the name needs that room; the section bar has the links */
   .still #stage{position:relative}
   </style>
@@ -701,6 +715,7 @@ class HybridTeleoperation extends HTMLElement {
     <p id="intro">Robotics &amp; Hardware.</p>
     <p id="guide">Drag the operator’s arm or turn the robot</p>
     <button id="jump" type="button">Featured Work<span aria-hidden="true">↓</span></button>
+    <button id="cue" type="button" tabindex="-1" aria-hidden="true"><span class="l">Scroll</span><i></i><span class="r">Down</span></button>
     <section id="work" inert><h2 class="sr" tabindex="-1">Featured Work</h2></section>
   </section></div>
   <dialog aria-labelledby="project-title"><small></small><h3 id="project-title"></h3><p></p><a href="#">Open the project →</a><button type="button">Close</button></dialog>`
@@ -762,7 +777,7 @@ class HybridTeleoperation extends HTMLElement {
    if(st.pt)st.pt.w=still?1:mix(st.pt.w,1,1-Math.exp(-dt*24))
    const fade=soft(st.p,0,.28),rows=soft(st.p,.786,.96)
    for(const id of ['hitA','hitB'])$(id).hidden=st.p>.03
-   for(const id of ['pause','jump','guide','intro','choose']){
+   for(const id of ['pause','jump','cue','guide','intro','choose']){
     $(id).style.opacity=(1-fade)*(id==='guide'?.76:1);$(id).inert=fade>.55
    }
    $('pause').hidden=rm.matches
@@ -785,8 +800,8 @@ class HybridTeleoperation extends HTMLElement {
    }
    auto=requestAnimationFrame(tick)
   }
-  listen($('jump'),'click',go)
-  listen($('pause'),'click',()=>{paused=!paused;last=0;wake()})
+  listen($('jump'),'click',go);listen($('cue'),'click',go)
+  listen($('pause'),'click',()=>{paused=!paused;$('cue').classList.toggle('still',paused);last=0;wake();emit('motionpause',{paused})})
   for(const k of ['wheel','touchstart','pointerdown','keydown'])listen(window,k,cancelGo,{capture:true,passive:true})
   listen(window,'scroll',()=>{if(pid!==null||st.pt||st.orbit)stopDrag();else wake()},{passive:true})
   listen(window,'resize',resize)

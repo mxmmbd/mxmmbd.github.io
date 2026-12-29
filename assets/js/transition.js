@@ -70,6 +70,17 @@
     guard = setTimeout(clear, 5000);
   }
 
+  // arriving with a campus from the home page (fly() in globe.js): its picture is there from the first paint, the page fades in over it
+  let carried = null;
+  try { carried = JSON.parse(sessionStorage.getItem('campus-nav')); sessionStorage.removeItem('campus-nav'); } catch (e) {}
+  if (carried && Date.now() - carried.t < 8000 && !rm.matches && /experience\.html$/.test(location.pathname)) {
+    const img = new Image(), el = document.documentElement;
+    img.id = 'campus-shot'; img.alt = ''; img.src = carried.shot;
+    img.style.cssText = `position:fixed;z-index:-1;left:${carried.x}px;top:${carried.y}px;width:${carried.w}px;height:${carried.w}px;opacity:.32;pointer-events:none`;
+    el.append(img); el.classList.add('campus-on', 'campus-arrive');
+    window.CAMPUS_CARRIED = carried.place; // globe-bg.js starts on this campus
+  }
+
   // leaving
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || rm.matches) return;

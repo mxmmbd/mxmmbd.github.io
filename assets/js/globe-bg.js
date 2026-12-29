@@ -1,5 +1,6 @@
 // Faint globe that always stays behind the content of Projects, Research and Work Experience.
 // Hovering or focusing a card turns it to the card's data-place, with the same orange jump as on the home page.
+// Opening a school card (data-school) also plays its campus there (campus-globe.js); hovering one only turns the globe.
 // Opening a card keeps it there. A card without data-place leaves the globe where it is.
 (() => {
   'use strict';
@@ -66,7 +67,7 @@
     cur = [from[0] + (to[0] - from[0]) * k, from[1] + d * k];
     if (hop && now - t0 >= dur + LAND) { hop = null; ball = null; }
     draw(now);
-    if (t < 1 || hop) raf = requestAnimationFrame(tick);
+    if (t < 1 || hop) raf = requestAnimationFrame(tick); else playCampus();
   }
   function go(k) {
     if (!PLACES[k] || k === key) return;
@@ -84,27 +85,90 @@
     W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0);
     // centred behind the text column (60 px header above); on phones it runs slightly past both edges
     R = W < 900 ? Math.min(W * .62, H * .42) : Math.min(W * .34, (H - 60) * .48); X = Math.min(W, 1240) * .5; Y = 60 + (H - 60) / 2;
+    placeCampus();
     if (!raf) draw(performance.now());
   }
 
   // what decides the place: the card under the pointer or focus, else the card opened last, else stay put
-  let opened = [], wait = 0;
-  const later = k => { clearTimeout(wait); wait = setTimeout(go, 120, k); }; // ignore cards the pointer only crosses
-  const rest = () => later(opened.length ? opened.at(-1).dataset.place : undefined);
+  let opened = [], wait = 0, target, over = null; // target = that card, over = the card under the pointer or focus
+  let left = false; // the visitor has gone on to the cards above Education: plain hovering until they come back
+  const soon = () => { clearTimeout(wait); wait = setTimeout(settle, 120); }; // ignore cards the pointer only crosses
+  const later = card => { target = over = card; soon(); };
+  const rest = () => { target = opened.at(-1); over = null; soon(); };
+
+  // the campus of the school card opened last. It stays while the visitor is in Education, also when the other school is hovered
+  let campus = null, box = null, loading = null;
+  const isSchool = card => !!card && 'school' in card.dataset;
+  const school = () => isSchool(opened.at(-1)) && !left ? opened.at(-1).dataset.place : null;
+  const campusOn = () => !!campus && (campus.zoomed || campus.stage !== 'globe');
+  // the campus that came along from the home page (transition.js): its picture stands in until the module draws
+  let carried = window.CAMPUS_CARRIED;
+  function dropShot() {
+    if (!carried) return;
+    carried = null; document.getElementById('campus-shot')?.remove();
+    if (!campusOn()) document.documentElement.classList.remove('campus-on');
+  }
+  if (carried) { key = last = cv.dataset.place = carried; cur = from = to = facing(carried); loadCampus(); }
+  function settle() {
+    if (over) left = !isSchool(over);
+    const s = school();
+    if (campusOn()) { // when it has backed out, the 'globe' event comes back here
+      if (campus.place !== s) { if (campus.zoomed) campus.hide(); } else if (!campus.zoomed) campus.show(s);
+      return;
+    }
+    go(s || target && target.dataset.place);
+    if (s) loadCampus();
+    playCampus();
+  }
+  function playCampus() { // once the globe rests on the school
+    const s = school();
+    if (!campus || !s || campusOn() || raf || key !== s) return;
+    campus.setView(s, { lat: cur[0], lon: cur[1] }); campus.show(s);
+  }
+  function placeCampus() { // same centre and radius as the globe
+    if (!box) return;
+    const w = R / .44;
+    Object.assign(box.firstChild.style, { width: w + 'px', height: w + 'px', left: X - w / 2 + 'px', top: Y - w / 2 + 'px' });
+  }
+  function loadCampus() { // only when a school card is touched or opened
+    if (loading) return;
+    const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+    loading = js('assets/js/campus-globe-data.js?v=20261229f').then(() => js('assets/js/campus-globe.js?v=20261229f')).then(() => {
+      box = document.createElement('div'); box.id = 'campus-bg'; box.setAttribute('aria-hidden', 'true');
+      const el = document.createElement('canvas'); box.append(el); cv.after(box); placeCampus();
+      if (coast) CampusGlobe.setCoast(coast.map(l => l.map(([a, o]) => [o, a])));
+      campus = CampusGlobe.mount(el, { start: 'ny', places: { sc: { lat: PLACES.sc[0], lon: PLACES.sc[1] } }, globe: false, radius: .44, tilt: -7, unit: 1.2, parallax: false });
+      el.addEventListener('campusglobe', e => {
+        const on = e.detail.stage !== 'globe';
+        document.documentElement.classList.toggle('campus-on', on);
+        if (!on) queueMicrotask(settle); // after the module's own frame has ended
+      });
+      if (carried && school() === carried) { // already there: no turn, no zoom
+        campus.setView(carried, { lat: cur[0], lon: cur[1] }); campus.fastForward(0); campus.resume();
+      }
+      settle(); dropShot();
+    }).catch(() => { loading = null; dropShot(); }); // without it the globe still turns
+  }
   for (const card of cards) {
     const head = card.querySelector('.card-header');
-    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') later(card.dataset.place); });
+    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') later(card); if (isSchool(card)) loadCampus(); });
     card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') rest(); });
-    if (head) head.addEventListener('focus', () => later(card.dataset.place));
+    if (head) head.addEventListener('focus', () => later(card));
   }
   const sync = () => {
     const now = cards.filter(x => x.classList.contains('open')), fresh = now.filter(x => !opened.includes(x));
     opened = opened.filter(x => now.includes(x)).concat(fresh);
-    if (fresh.length) later(fresh.at(-1).dataset.place);
+    if (fresh.length) later(fresh.at(-1)); else if (campus) soon(); // a closed school backs out
   };
   const mo = new MutationObserver(sync); cards.forEach(x => mo.observe(x, { attributes: true, attributeFilter: ['class'] }));
   sync(); size();
+  const edu = cards.find(isSchool);
+  if (edu) new IntersectionObserver(es => { // scrolled above Education, or back to it
+    const here = es.at(-1).isIntersecting;
+    if (!here) { if (isSchool(over)) over = null; left = true; } else if (!over) left = false;
+    soon();
+  }, { rootMargin: '-60px 0px -15% 0px' }).observe(edu.closest('.grp'));
   addEventListener('resize', size);
 
-  fetch('assets/data/coastline-110m.json').then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) { coast = d.map(l => l.map(([o, a]) => [a, o])); if (!raf) draw(performance.now()); } }).catch(() => {});
+  fetch('assets/data/coastline-110m.json').then(r => r.ok ? r.json() : null).then(d => { if (Array.isArray(d)) { coast = d.map(l => l.map(([o, a]) => [a, o])); if (window.CampusGlobe) CampusGlobe.setCoast(d); if (!raf) draw(performance.now()); } }).catch(() => {});
 })();

@@ -29,6 +29,6 @@ window.PORTFOLIO = {
     { group: 'ch', title: 'F1TENTH, ForzaETH: Autonomous Racing', org: 'ETH Zurich · PBL Lab: ForzaETH', page: 'Research', date: '2024', href: 'research.html?open=f1tenth#f1tenth' },
     { group: 'ch', title: 'Review of Vehicle Lane Changing Models', org: 'ETH Zurich · IDSC', page: 'Research', date: '2023–24', href: 'research.html?open=lane-changing#lane-changing' },
     { group: 'ch', title: 'IS Engineering AG — Assistant Mechanical Engineer', org: 'IS Engineering AG', page: 'Work Experience', date: 'Jun 2022 – Sep 2023', href: 'experience.html?open=ise#ise' },
-    { group: 'ch', title: 'Theodor Zürrer AG — Polymechanic Intern', org: 'Theodor Zürrer AG', page: 'Work Experience', date: 'Jan – Feb 2021', href: 'experience.html?open=zurrer#zurrer' }
+    { group: 'ch', title: 'Theodor Zürrer — Polymechanic Intern', org: 'Theodor Zürrer AG', page: 'Work Experience', date: 'Jan – Feb 2021', href: 'experience.html?open=zurrer#zurrer' }
   ]
 };

@@ -32,7 +32,7 @@ function graticule(c){
 let coast=null
 function loadCoast(){
  if(coast)return
- fetch('assets/data/coastline-110m.json').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){coast=d;draw()}}).catch(()=>{}) // without it the globe stays a grid
+ fetch('assets/data/coastline-110m.json').then(r=>r.ok?r.json():null).then(d=>{if(Array.isArray(d)){coast=d;if(window.CampusGlobe)CampusGlobe.setCoast(d);draw()}}).catch(()=>{}) // without it the globe stays a grid
 }
 function coastPath(c){
  if(!coast)return ''
@@ -99,7 +99,7 @@ function draw(){
   od+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${a.g==='all'?4.5:5.5}" fill="#F45A19"/>`
   if(a.g!=='all')od+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="none" stroke="#F45A19" stroke-width="1.1" stroke-dasharray="2.5 3.5"/>`}
  dots.innerHTML=od
- lab.innerHTML=`${a.n}<span>${fmt(a)}${label2?' · '+label2:''}</span>`
+ if(!campusOn())lab.innerHTML=`${a.n}<span>${fmt(a)}${label2?' · '+label2:''}</span>`
  if(inline&&getComputedStyle(inline).display!=='none'){
   inline.innerHTML=`<circle cx="200" cy="200" r="176" fill="none" stroke="#191A17" stroke-width="1.2"/><path d="${g.d}" fill="none" stroke="#191A17" stroke-width=".7" opacity="${coast?.14:.22}"/><path d="${g.eq}" fill="none" stroke="#191A17" stroke-width=".8" opacity="${coast?.25:.4}"/><path d="${cp}" fill="none" stroke="#191A17" stroke-width="1" stroke-linejoin="round" opacity=".7"/>${mk.replaceAll('#F5F2E9','#191A17')}${od}`
  }
@@ -111,7 +111,7 @@ function tick(now){
  cur={lat:from.lat+(to.lat-from.lat)*k,lon:from.lon+dl*k}
  if(hop){hop.now=now;if(now-hop.t0>=hop.dur+LAND){hop=null;ball=null}}
  draw()
- if(t<1||hop)raf=requestAnimationFrame(tick)
+ if(t<1||hop)raf=requestAnimationFrame(tick);else playCampus()
 }
 function go(key,ctx){
  const p=PL[key]||PL.all
@@ -174,27 +174,103 @@ hit.addEventListener('pointerleave',e=>{ // keep turning with the last speed and
 })
 // context: hover beats scroll position
 let hover=null,obs={key:'all',ctx:''}
-const apply=()=>{const c=hover||obs;go(c.key,c.ctx)}
+const apply=()=>{
+ if(campusOn()){if(!wantCampus()||campus.place!==school.dataset.place){if(campus.zoomed)campus.hide()}else if(!campus.zoomed)campus.show(campus.place);return} // the 'globe' event comes back here once it has backed out
+ const c=wantCampus()?{key:school.dataset.place,ctx:school.dataset.label||''}:hover||obs
+ go(c.key,c.ctx);playCampus()
+}
+// the campus: pressing a school opens its row; the globe jumps to the place as always, and once it rests there a canvas
+// on top (campus-globe.js) takes over, zooms into the city and lands on the campus. When it has backed out, the globe is shown again.
+let campus=null,school=null,away=false,campusLoad=null // school = the open row, away = the visitor has scrolled to another section
+const setObs=o=>{obs=o;away=!o.edu}
+const wantCampus=()=>!!school&&!away&&!(hover&&!hover.edu)&&getComputedStyle(G).display!=='none'
+const campusOn=()=>!!campus&&(campus.zoomed||campus.stage!=='globe')
+function playCampus(){
+ if(!campus||campusOn()||!wantCampus()||raf||hop||spun||activeKey!==school.dataset.place)return
+ campus.setView(activeKey,cur);campus.show(activeKey)
+}
+function loadCampus(){ // 500 KB in two files: after the page is idle, or as soon as a school row is touched. Not on phones, which have no globe column
+ if(campusLoad||getComputedStyle(G).display==='none')return
+ const js=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})
+ campusLoad=js('assets/js/campus-globe-data.js?v=20261229f').then(()=>js('assets/js/campus-globe.js?v=20261229f')).then(()=>{
+  const cv=document.getElementById('g-campus')
+  if(coast)CampusGlobe.setCoast(coast)
+  campus=CampusGlobe.mount(cv,{start:'ny',places:{sc:{lat:PL.sc.lat,lon:PL.sc.lon}},globe:false,radius:.44,tilt:-7,parallax:false})
+  cv.addEventListener('campusglobe',e=>{
+   const d=e.detail,on=d.stage!=='globe'
+   document.documentElement.classList.toggle('campus-on',on)
+   if(on)lab.innerHTML=`${d.label}<span>${d.position}</span>`
+   else{draw();queueMicrotask(apply)} // after the module's own frame has ended
+  })
+  frame();apply()
+ }).catch(()=>{campusLoad=null}) // without it a school row still opens and the globe still turns
+}
+function setSchool(row){
+ if(school)school.setAttribute('aria-expanded','false')
+ school=row;away=false
+ if(row){row.setAttribute('aria-expanded','true');loadCampus()}
+ frame();apply()
+}
+document.querySelectorAll('.row[data-school]').forEach(r=>{
+ r.addEventListener('click',()=>setSchool(school===r?null:r))
+ for(const k of ['pointerenter','focus'])r.addEventListener(k,loadCampus)
+})
+// Courses and details: the campus grows out of its circle into the place it has behind Work Experience, and the page changes
+// under it. transition.js and globe-bg.js pick it up there. Before the dive to the campus the link uses the normal page transition.
+let flight=null
+function land(){ // back to normal: the visitor returned with Back, or the page did not open
+ if(!flight)return
+ clearTimeout(flight.guard);flight.anims.forEach(a=>a.cancel());document.getElementById('g-campus').style.cssText='';flight=null;resting=null;frame()
+}
+function fly(e){
+ if(flight){e.preventDefault();return}
+ if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||rm.matches||!campus||!['dive','campus'].includes(campus.stage)||!wantCampus())return
+ e.preventDefault()
+ const cv=document.getElementById('g-campus'),href=e.currentTarget.href,place=campus.place,W=innerWidth,H=innerHeight
+ const w=Math.min(W*.34,(H-60)*.48)/.44,x=Math.min(W,1240)*.5-w/2,y=60+(H-60)/2-w/2 // the circle in globe-bg.js, size()
+ const a=cv.getBoundingClientRect(),o=cv.parentElement.getBoundingClientRect()
+ campus.pause()
+ Object.assign(cv.style,{width:w+'px',height:w+'px',left:x-o.left+'px',top:y-o.top+'px',transformOrigin:'0 0'}) // drawn at its final size, so it stays sharp
+ const move=cv.animate([{transform:`translate(${a.left-x}px,${a.top-y}px) scale(${a.width/w})`},{transform:'none'}],{duration:760,easing:'cubic-bezier(.65,0,.2,1)',fill:'both'})
+ const anims=[move,GC.animate([{opacity:1},{opacity:1,offset:.35},{opacity:.32}],{duration:760,fill:'both'})]
+ for(const el of [document.querySelector('main'),document.querySelector('footer'),bar,G])anims.push(el.animate([{opacity:getComputedStyle(el).opacity},{opacity:0}],{duration:320,easing:'ease-out',fill:'both'}))
+ flight={anims,guard:0}
+ const pre=document.createElement('link');pre.rel='prefetch';pre.href=href.split('#')[0];document.head.append(pre)
+ move.onfinish=()=>{
+  campus.skip() // if the dive was still going on
+  try{ // a picture of the campus covers the moment until the next page has drawn its own
+   const p=document.createElement('canvas');p.width=p.height=Math.round(w);p.getContext('2d').drawImage(cv,0,0,p.width,p.height)
+   sessionStorage.setItem('campus-nav',JSON.stringify({t:Date.now(),place,x,y,w,shot:p.toDataURL('image/webp',.85)}))
+  }catch(err){}
+  flight.guard=setTimeout(land,5000);location.href=href
+ }
+}
+document.querySelectorAll('.edu-more a').forEach(a=>a.addEventListener('click',fly))
+addEventListener('pageshow',e=>{if(e.persisted){land();try{sessionStorage.removeItem('campus-nav')}catch(err){}}})
+addEventListener('keydown',e=>{if(e.key==='Escape'&&school&&!flight){const r=school;setSchool(null);r.focus()}})
 // scroll context waits until scrolling pauses, so the globe turns once per stop, not once per row
 let settleT=0
 // a clicked city stays chosen until the visitor really scrolls away from it
 let pinY=null,held=null
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const next={key:e.target.dataset.place,ctx:e.target.dataset.label||''};if(pinY!==null){held=next;continue}obs=next;clearTimeout(settleT);settleT=setTimeout(apply,rm.matches?0:260)}},{rootMargin:'-48% 0px -48% 0px'})
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const next={key:e.target.dataset.place,ctx:e.target.dataset.label||'',edu:'school' in e.target.dataset};if(pinY!==null){held=next;continue}setObs(next);clearTimeout(settleT);settleT=setTimeout(apply,rm.matches?0:260)}},{rootMargin:'-48% 0px -48% 0px'})
 document.querySelectorAll('[data-place]').forEach(el=>io.observe(el))
 document.querySelectorAll('.row[data-place]').forEach(el=>{
- el.addEventListener('pointerenter',()=>{hover={key:el.dataset.place,ctx:el.dataset.label||''};apply()})
+ const edu='school' in el.dataset
+ el.addEventListener('pointerenter',()=>{hover={key:el.dataset.place,ctx:el.dataset.label||'',edu};apply()})
  el.addEventListener('pointerleave',()=>{hover=null;apply()})
- el.addEventListener('focus',()=>{hover={key:el.dataset.place,ctx:el.dataset.label||''};apply()})
+ el.addEventListener('focus',()=>{hover={key:el.dataset.place,ctx:el.dataset.label||'',edu};apply()})
  el.addEventListener('blur',()=>{hover=null;apply()})
 })
 const hero=document.getElementById('hero')
 let heroP=0
-hero.addEventListener('heroprogress',e=>{heroP=e.detail.p;if(heroP>.8&&heroCovers())obs={key:'all',ctx:'Featured Work'};frame()})
+hero.addEventListener('heroprogress',e=>{heroP=e.detail.p;if(heroP>.8&&heroCovers())setObs({key:'all',ctx:'Featured Work'});frame()})
+hero.addEventListener('motionpause',e=>{motionOff=e.detail.paused;frame()})
 hero.addEventListener('placehover',e=>{hover=e.detail?{key:e.detail.key,ctx:e.detail.label}:null;apply()})
 function heroCovers(){const r=hero.getBoundingClientRect();return r.bottom>innerHeight*.5}
 // visibility of the globe column and the header
-const G=document.getElementById('globe'),GD=document.getElementById('globe-dots'),bar=document.getElementById('bar'),where=document.getElementById('where')
+const G=document.getElementById('globe'),GC=document.getElementById('globe-campus'),GD=document.getElementById('globe-dots'),bar=document.getElementById('bar'),where=document.getElementById('where')
 const sm=(x,a,b)=>{const f=Math.max(0,Math.min(1,(x-a)/(b-a)));return f*f*(3-2*f)}
+let motionOff=false,resting=null,night=null // what the campus was last told
 function frame(){
  const r=hero.getBoundingClientRect()
  bar.classList.toggle('on',r.bottom<120)
@@ -202,16 +278,21 @@ function frame(){
  if(GLOBE==='end'){const w=where.getBoundingClientRect();vis=(w.top<innerHeight*.7&&w.bottom>innerHeight*.3)?1:0}
  else if(HERO==='still')vis=r.bottom<innerHeight*.45?1:0
  else vis=r.bottom>innerHeight*.5?sm(heroP,.84,.97):1
- G.style.opacity=vis;GD.style.opacity=vis;hit.style.pointerEvents=vis>.5?'auto':'none' // never in the way of the robot on the first screen
+ G.style.opacity=vis;GD.style.opacity=vis;GC.style.opacity=vis;hit.style.pointerEvents=vis>.5&&!school?'auto':'none' // never in the way of the robot on the first screen
+ if(campus){ // campus life rests while the globe is faded out or motion is paused
+  const rest=motionOff||vis<.05,dark=heroCovers()
+  if(rest!==resting){resting=rest;rest?campus.pause():campus.resume()}
+  if(dark!==night){night=dark;campus.setDark(dark)}
+ }
  if(heroCovers()&&heroP>.8&&!hover&&obs.ctx==='Featured Work')apply()
 }
 addEventListener('scroll',()=>{
- if(pinY!==null&&Math.abs(scrollY-pinY)>=120){pinY=null;if(held){obs=held;held=null;clearTimeout(settleT);settleT=setTimeout(apply,rm.matches?0:260)}}
+ if(pinY!==null&&Math.abs(scrollY-pinY)>=120){pinY=null;if(held){setObs(held);held=null;clearTimeout(settleT);settleT=setTimeout(apply,rm.matches?0:260)}}
  frame()
 },{passive:true})
 // a row that only has keyboard focus stops steering the globe once the visitor scrolls
 for(const k of ['wheel','touchmove'])addEventListener(k,()=>{if(hover&&document.activeElement.classList.contains('row')&&!document.querySelector('.row:hover')){hover=null;apply()}},{passive:true})
-;addEventListener('resize',()=>{frame();draw()})
+;addEventListener('resize',()=>{frame();draw();if(school)apply()})
 // where I've worked: places and filtered rows
 const ROWS=((window.PORTFOLIO&&window.PORTFOLIO.entries)||[]).map(r=>[r.group,r.title,r.org,r.page,r.date,r.href])
 const PLC=[['ch','Switzerland','Zurich · Zug · Rotkreuz','2020–25'],['ny','New York','Columbia University','2025–26'],['sc','Santa Clara','Dexmate','2026']]
@@ -227,11 +308,13 @@ function renderWhere(){
   hover=null;sel=sel===k?'all':k;renderWhere()
   // keep the clicked city under the pointer when a list above it closes, and keep keyboard focus on it
   const nb=placesEl.querySelector(`[data-k=${k}]`);nb.focus({preventScroll:true});scrollBy({top:nb.getBoundingClientRect().top-y,behavior:'instant'})
-  pinY=scrollY;held=null;clearTimeout(settleT);obs={key:sel,ctx:where.dataset.label};apply()
+  pinY=scrollY;held=null;clearTimeout(settleT);setObs({key:sel,ctx:where.dataset.label});apply()
  })
 }
 if(!ROWS.length)document.documentElement.classList.add('no-data') // data.js missing: show the plain list instead
 renderWhere()
 draw();frame()
 if('requestIdleCallback' in window)requestIdleCallback(loadCoast,{timeout:1500});else setTimeout(loadCoast,600)
+const idleCampus=()=>'requestIdleCallback' in window?requestIdleCallback(loadCampus,{timeout:4000}):setTimeout(loadCampus,1500)
+if(document.readyState==='complete')idleCampus();else addEventListener('load',idleCampus)
 })()
