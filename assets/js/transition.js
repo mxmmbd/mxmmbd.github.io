@@ -76,7 +76,7 @@
   if (carried && Date.now() - carried.t < 8000 && !rm.matches && /experience\.html$/.test(location.pathname)) {
     const img = new Image(), el = document.documentElement;
     img.id = 'campus-shot'; img.alt = ''; img.src = carried.shot;
-    img.style.cssText = `position:fixed;z-index:-1;left:${carried.x}px;top:${carried.y}px;width:${carried.w}px;height:${carried.w}px;opacity:.32;pointer-events:none`;
+    img.style.cssText = `position:fixed;z-index:-1;left:${carried.x}px;top:${carried.y}px;width:${carried.w}px;height:${carried.w}px;opacity:.2;pointer-events:none`;
     el.append(img); el.classList.add('campus-on', 'campus-arrive');
     window.CAMPUS_CARRIED = carried.place; // globe-bg.js starts on this campus
   }

@@ -475,7 +475,7 @@ function geom(i,w,h){
  const s=min(w*(tall?.000233:.000206),h*(tall?.000277:.000297))
  const z=thread?min(w*(tall?.00019:.000118),h*.000144):s
  const r=thread?min(w*(tall?.000317:.000205),h*(tall?.000194:.000238)):s
- const bot=thread?h*(tall?.875:.913):tall?min(.82*h,.561*h+880*r):h*.88
+ const bot=thread?h*(tall?.875:.913):tall?min(.82*h,.561*h+880*r):h*.85
  const X=thread?(tall?w*.50:w*.711):w*(tall?.252:i===2?.246:min(.302,.5-r/w*1075)),Y=thread?h*(tall?.30:.093):bot-z*1760
  const U=thread?X:w-X,V=bot-r*1760-(i>=2?24*r:0)
  return {w,h,tall,split,thread,pad,z,r,X,Y,U,V,bot}
@@ -635,9 +635,8 @@ class HybridTeleoperation extends HTMLElement {
   <style>
   :host{display:block;position:relative;isolation:isolate;min-width:0;background:#181916;color:#f5f2e9;font:15px/1.4 "Inter Tight","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;text-align:left}
   a{color:inherit;text-decoration:none}
-  #nav{position:absolute;z-index:2;top:2.5%;right:var(--pad);display:flex;gap:clamp(14px,2.2cqw,32px);font-size:clamp(13px,1.05cqw,15px);font-weight:500;padding:10px 0}
+  #nav{position:absolute;z-index:2;top:2.5%;right:var(--pad);display:flex;gap:clamp(14px,2.2cqw,32px);font-size:clamp(16px,1.6cqw,24px);font-weight:600;padding:8px 0}
   #nav a:hover{color:#f45a19}
-  #intro{position:absolute;z-index:1;left:var(--pad);bottom:4.6%;max-width:40%;margin:0;color:#191a17;font-size:clamp(16px,1.6cqw,24px);font-weight:500;letter-spacing:-.02em;line-height:1.2}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   #stage{position:sticky;top:0;height:100vh;height:100svh;min-height:280px;overflow:hidden;container-type:inline-size}
@@ -673,21 +672,22 @@ class HybridTeleoperation extends HTMLElement {
   dialog h3{font-size:clamp(23px,3vw,36px);line-height:1.08;letter-spacing:-.045em;margin:20px 0}
   dialog p{line-height:1.6}
   dialog button{float:right;text-decoration:underline;text-underline-offset:4px}
-  @media(max-height:540px){#pause{top:0}#guide,#intro{display:none}#jump{bottom:0}}
-  @media(max-width:560px){#nav{display:none}#guide{display:none}#intro{max-width:46%}}
+  @media(max-height:540px){#pause{top:0}#guide{display:none}#jump{bottom:0}}
+  @media(max-width:560px){#guide{display:none}}
   /* section bar along the bottom of the opening screen */
-  #stage{--bar:clamp(40px,7.2svh,60px)}
+  #stage{--bar:clamp(46px,9.4svh,84px)}
   #choose{position:absolute;z-index:2;left:0;right:0;bottom:0;height:var(--bar);display:grid;grid-template-columns:repeat(3,1fr);background:#efede6;color:#191a17;border-top:1px solid #191a17}
-  #choose a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 var(--pad);font-size:clamp(13px,1.35cqw,19px);font-weight:500;letter-spacing:-.02em;white-space:nowrap;transition:background .2s,color .2s}
+  #choose a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 var(--pad);font-size:clamp(16px,1.95cqw,30px);font-weight:600;letter-spacing:-.02em;white-space:nowrap;transition:background .2s,color .2s}
   #choose a+a{border-left:1px solid #191a17}
   #choose a:hover,#choose a:focus-visible{background:#191a17;color:#f5f2e9}
   #choose a:focus-visible{outline-offset:-4px}
   #choose a span{color:#f45a19}
-  #intro{bottom:calc(var(--bar) + 1.1%)}
   #jump{bottom:calc(var(--bar) + .6%)}
   #guide{bottom:calc(var(--bar) + .6% + 40px)}
-  @media(max-width:560px){#stage{--bar:56px}#choose a{justify-content:center;padding:0 4px}#choose a span{display:none}#intro,#jump{bottom:calc(var(--bar) + 16px)}}
+  @media(max-width:560px){#stage{--bar:72px}#choose a{justify-content:center;padding:0 4px;font-size:clamp(13px,4cqw,18px)}#choose a span{display:none}#jump{bottom:calc(var(--bar) + 16px)}}
   @media(max-height:540px){#jump{bottom:var(--bar)}}
+  #jump{display:none}@media(max-height:540px){#jump{display:block}}
+  #guide{visibility:hidden}#guide.on{visibility:visible}
   /* scroll cue: a drop of signal runs down the seam, between two words set like ROBOTICS | ENGINEER */
   #cue{position:absolute;z-index:2;left:50%;bottom:var(--bar);width:230px;height:120px;margin:0 0 0 -115px;padding:0;clip-path:inset(-60px 0 0 0);font:600 14px/1 "IBM Plex Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
   #cue span{position:absolute;top:88px;transition:transform .25s}
@@ -709,13 +709,12 @@ class HybridTeleoperation extends HTMLElement {
     <h1 class="sr">${NAME.full}, Robotics Engineer</h1>
     <canvas id="scene" aria-hidden="true"></canvas>
     <div class="zone" id="hitA"></div><div class="zone" id="hitB"></div>
-    <button id="pause" type="button">Pause motion</button>
-    <nav id="nav" aria-label="Main"><a href="projects.html">Projects</a><a href="research.html">Research</a><a href="experience.html">Work Experience</a><a href="#contact">Contact</a></nav>
-    <nav id="choose" aria-label="Choose a section"><a href="projects.html">Projects<span aria-hidden="true">→</span></a><a href="research.html">Research<span aria-hidden="true">→</span></a><a href="experience.html">Work Experience<span aria-hidden="true">→</span></a></nav>
-    <p id="intro">Robotics &amp; Hardware.</p>
+    <button id="pause" type="button" aria-label="Pause motion" title="Pause motion">❚❚</button>
+    <nav id="nav" aria-label="Main"><a href="#contact">Contact</a></nav>
+    <nav id="choose" aria-label="Choose a section"><a href="projects.html">Projects</a><a href="research.html">Research</a><a href="experience.html">Work Experience</a></nav>
     <p id="guide">Drag the operator’s arm or turn the robot</p>
-    <button id="jump" type="button">Featured Work<span aria-hidden="true">↓</span></button>
-    <button id="cue" type="button" tabindex="-1" aria-hidden="true"><span class="l">Scroll</span><i></i><span class="r">Down</span></button>
+    <button id="jump" type="button">Scroll down</button>
+    <button id="cue" type="button" aria-label="Scroll down to Featured Work"><span class="l">Scroll</span><i></i><span class="r">Down</span></button>
     <section id="work" inert><h2 class="sr" tabindex="-1">Featured Work</h2></section>
   </section></div>
   <dialog aria-labelledby="project-title"><small></small><h3 id="project-title"></h3><p></p><a href="#">Open the project →</a><button type="button">Close</button></dialog>`
@@ -777,11 +776,11 @@ class HybridTeleoperation extends HTMLElement {
    if(st.pt)st.pt.w=still?1:mix(st.pt.w,1,1-Math.exp(-dt*24))
    const fade=soft(st.p,0,.28),rows=soft(st.p,.786,.96)
    for(const id of ['hitA','hitB'])$(id).hidden=st.p>.03
-   for(const id of ['pause','jump','cue','guide','intro','choose']){
+   for(const id of ['pause','jump','cue','guide','choose']){
     $(id).style.opacity=(1-fade)*(id==='guide'?.76:1);$(id).inert=fade>.55
    }
    $('pause').hidden=rm.matches
-   $('pause').textContent=paused?'Play motion':'Pause motion'
+   if($('pause').title!==(paused?'Play motion':'Pause motion')){$('pause').textContent=paused?'▶':'❚❚';$('pause').title=paused?'Play motion':'Pause motion';$('pause').setAttribute('aria-label',$('pause').title)}
    area.style.opacity=rows;area.inert=rows<.4
    frame(ctx,w,h,st)
    if(st.p!==host._lastP){host._lastP=st.p;emit('heroprogress',{p:st.p,rows})}
@@ -846,6 +845,7 @@ class HybridTeleoperation extends HTMLElement {
    if(!near)return
    st.pt=null;st.orbit=null;pid=e.pointerId;(e.currentTarget||cv).setPointerCapture(pid);update(e,true)
   }
+  cv.addEventListener('pointermove',()=>$('guide').classList.toggle('on',cv.style.cursor==='grab'))
   cv.onpointermove=e=>{if(pid===e.pointerId)update(e,true);else if(pid===null&&e.pointerType==='mouse')update(e)}
   cv.onpointerup=e=>{if(pid===e.pointerId){stopDrag();cv.style.cursor='default'}}
   cv.onpointercancel=stopDrag;cv.onpointerleave=()=>{if(pid===null)stopDrag()}

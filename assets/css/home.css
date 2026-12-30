@@ -5,7 +5,7 @@
   --sans:"Inter Tight","Helvetica Neue",Arial,sans-serif; --mono:"IBM Plex Mono",Menlo,monospace;
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:120px}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--signal);outline-offset:3px}
@@ -13,13 +13,12 @@ button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:
 .mono{font-family:var(--mono);font-size:14px;font-weight:500;letter-spacing:-.01em}
 .mute{color:var(--mute)}
 /* fixed header that appears after the hero */
-#bar{position:fixed;z-index:20;inset:0 0 auto 0;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);background:#EFEDE6;border-bottom:1px solid rgba(25,26,23,.12);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
+#bar{position:fixed;z-index:20;inset:0 0 auto 0;min-height:104px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);background:#EFEDE6;border-bottom:1px solid rgba(25,26,23,.12);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility .3s}
 #bar.on{opacity:1;visibility:visible;pointer-events:auto}
-#bar nav{display:flex;gap:28px;font-size:15px;font-weight:500}
+#bar nav{display:flex;gap:clamp(24px,2.8vw,44px);font-size:clamp(20px,1.95vw,30px);font-weight:600}
 #bar a,#bar nav a{white-space:nowrap}
-@media (max-width:430px){#bar{padding:0 14px}#bar nav{gap:10px!important;font-size:12px!important}#bar strong{font-size:13px}}
 #bar a:hover{text-decoration:underline;text-underline-offset:4px}
-#bar strong{font-weight:600}
+#bar strong{font-weight:600;font-size:clamp(22px,2.2vw,34px)}
 /* light sections: content in the left column, the globe owns the right */
 main>section{position:relative;z-index:1}
 .col{padding:0 var(--pad);max-width:calc(var(--col) + var(--pad))}
@@ -50,13 +49,6 @@ a.row:hover .arr{color:var(--signal)}
 .pill{white-space:nowrap;flex:none;height:40px;padding:0 18px;border:1px solid var(--ink);border-radius:100px;font-size:14px}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .city .row{border-top-color:rgba(25,26,23,.18)}
-/* section bar above Education, same as the one on the opening screen */
-.choose{display:grid;grid-template-columns:1fr 1fr 1.25fr;margin-bottom:72px;border:1px solid var(--ink)}
-.choose a{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:60px;padding:0 18px;font-size:clamp(15px,1.3vw,19px);font-weight:500;letter-spacing:-.02em;white-space:nowrap;transition:background .2s,color .2s}
-.choose a+a{border-left:1px solid var(--ink)}
-.choose a:hover,.choose a:focus-visible{background:var(--ink);color:var(--light)}
-.choose span{color:var(--signal)}
-@media (max-width:560px){.choose a{justify-content:center;padding:0 4px;font-size:13px}.choose span{display:none}}
 #inline-globe{display:none}
 footer{position:relative;z-index:1;padding:160px var(--pad) 56px;display:flex;justify-content:space-between;align-items:baseline;gap:24px;flex-wrap:wrap;max-width:calc(var(--col) + var(--pad))}
 footer .hello{font-size:clamp(44px,5vw,72px);font-weight:600;letter-spacing:-.045em}
@@ -112,7 +104,9 @@ footer .fine{flex-basis:100%;margin:28px 0 0;font-family:var(--mono);font-size:1
   .xrow .sub{grid-column:auto;margin-top:2px}
   .edu-more>div{padding-left:calc(7.2em + 10px)}
   .sec{padding-top:96px}
-  #bar nav{gap:16px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.globe,#bar,.js .edu-more,.js .row[aria-expanded=true]+.edu-more{transition:none}}
-@media (max-width:345px){#bar{padding:0 10px}#bar nav{gap:6px!important}#bar strong{font-size:12px}}
+@media (max-width:760px){ /* two lines: the name, then the links at full width */
+  #bar{flex-wrap:wrap;min-height:0;padding:12px 16px;row-gap:6px}#bar strong{font-size:22px}
+  #bar nav{width:100%;justify-content:space-between;gap:8px;font-size:clamp(13px,4.3vw,28px)}#bar nav a{padding:5px 0}
+}

@@ -4,13 +4,13 @@
 const heroEl=document.getElementById('hero'),HERO=heroEl&&heroEl.getAttribute('hero')==='still'?'still':'story',GLOBE=heroEl&&heroEl.getAttribute('globe')==='end'?'end':'beside'
 const rm=matchMedia('(prefers-reduced-motion: reduce)')
 const PL={
- sc:{n:'SANTA CLARA',lat:37.35,lon:-121.96,g:'sc'},
+ sc:{n:'BAY AREA',lat:37.35,lon:-121.96,g:'sc'},
  ny:{n:'NEW YORK',lat:40.81,lon:-73.96,g:'ny'},
  zh:{n:'ZURICH',lat:47.38,lon:8.54,g:'ch'},
  rk:{n:'ROTKREUZ',lat:47.14,lon:8.43,g:'ch'},
  zg:{n:'ZUG',lat:47.17,lon:8.52,g:'ch'},
  ch:{n:'SWITZERLAND',lat:47.0,lon:8.3,g:'ch'},
- all:{n:'SANTA CLARA · NEW YORK · SWITZERLAND',lat:38,lon:-57,g:'all'}
+ all:{n:'BAY AREA · NEW YORK · SWITZERLAND',lat:38,lon:-57,g:'all'}
 }
 const MARK={sc:PL.sc,ny:PL.ny,ch:PL.zh}
 const fmt=p=>p.g==='all'?'THREE PLACES, 2020–2026':Math.abs(p.lat).toFixed(2)+'° '+(p.lat<0?'S':'N')+' '+Math.abs(p.lon).toFixed(2)+'° '+(p.lon<0?'W':'E')
@@ -192,10 +192,10 @@ function playCampus(){
 function loadCampus(){ // 500 KB in two files: after the page is idle, or as soon as a school row is touched. Not on phones, which have no globe column
  if(campusLoad||getComputedStyle(G).display==='none')return
  const js=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})
- campusLoad=js('assets/js/campus-globe-data.js?v=20261229f').then(()=>js('assets/js/campus-globe.js?v=20261229f')).then(()=>{
+ campusLoad=js('assets/js/campus-globe-data.js?v=20261229f').then(()=>js('assets/js/campus-globe.js?v=20261229v14')).then(()=>{
   const cv=document.getElementById('g-campus')
   if(coast)CampusGlobe.setCoast(coast)
-  campus=CampusGlobe.mount(cv,{start:'ny',places:{sc:{lat:PL.sc.lat,lon:PL.sc.lon}},globe:false,radius:.44,tilt:-7,parallax:false})
+  campus=CampusGlobe.mount(cv,{start:'ny',places:{sc:{lat:PL.sc.lat,lon:PL.sc.lon}},globe:false,radius:.44,tilt:-7,parallax:false,labels:true})
   cv.addEventListener('campusglobe',e=>{
    const d=e.detail,on=d.stage!=='globe'
    document.documentElement.classList.toggle('campus-on',on)
@@ -273,7 +273,7 @@ const sm=(x,a,b)=>{const f=Math.max(0,Math.min(1,(x-a)/(b-a)));return f*f*(3-2*f
 let motionOff=false,resting=null,night=null // what the campus was last told
 function frame(){
  const r=hero.getBoundingClientRect()
- bar.classList.toggle('on',r.bottom<120)
+ bar.classList.toggle('on',r.bottom<(HERO==='still'?120:innerHeight-1)) // from the first bit of the light part to the end of the page
  let vis
  if(GLOBE==='end'){const w=where.getBoundingClientRect();vis=(w.top<innerHeight*.7&&w.bottom>innerHeight*.3)?1:0}
  else if(HERO==='still')vis=r.bottom<innerHeight*.45?1:0
@@ -295,7 +295,7 @@ for(const k of ['wheel','touchmove'])addEventListener(k,()=>{if(hover&&document.
 ;addEventListener('resize',()=>{frame();draw();if(school)apply()})
 // where I've worked: places and filtered rows
 const ROWS=((window.PORTFOLIO&&window.PORTFOLIO.entries)||[]).map(r=>[r.group,r.title,r.org,r.page,r.date,r.href])
-const PLC=[['ch','Switzerland','Zurich · Zug · Rotkreuz','2020–25'],['ny','New York','Columbia University','2025–26'],['sc','Santa Clara','Dexmate','2026']]
+const PLC=[['ch','Switzerland','Zurich · Zug · Rotkreuz','2020–25'],['ny','New York','Columbia University','2025–26'],['sc','Bay Area','Dexmate','2026']]
 let sel='all' // 'all' = no city open: only the three places are listed
 const placesEl=document.getElementById('places')
 function renderWhere(){

@@ -155,6 +155,7 @@ function render(c,sc,cam,look,th,o={}){
  // the little walker: a stick figure of fixed size on screen, sorted among the buildings so they can hide it
  const fig=(q,al)=>{
   const p=P(q.x,q.y,q.z),h=o.figPx||15,a=q.still?.42:sin(q.phase)*.55,x=p[0],y=p[1];al*=q.al==null?1:q.al;if(al<=.01)return
+  if(q.trail&&al>.5){c.fillStyle=SIGNAL;for(const t of q.trail){const s=P(t.x,t.y+.4,t.z);c.globalAlpha=A*t.a;c.beginPath();c.arc(s[0],s[1],max(1.3,h*.085),0,TAU);c.fill()}} // the few steps just behind him
   const body=()=>{c.beginPath()
    c.moveTo(x,y-h*.45);c.lineTo(x,y-h*.8)
    c.moveTo(x,y-h*.45);c.lineTo(x+sin(a)*h*.3,y);c.moveTo(x,y-h*.45);c.lineTo(x-sin(a)*h*.3,y)
@@ -224,7 +225,6 @@ function ethCampus(hg,near){
  const s=Scene(.2),E=D.eth;s.ox=2.6;s.oz=22
  if(!near){
   for(const c of E.cont){const P=[];for(let i=1;i<c.length;i+=2)P.push([c[i],c[0],c[i+1]]);s.line(P,.3,{layer:1,big:1})}
-  s.line(triples(E.walk).map(p=>[p[0],p[1]+.4,p[2]]),1.3,{layer:4,big:1,acc:1,dash:1})
   for(const r of E.roads){const P=[];for(let i=1;i<r.length;i+=3)P.push([r[i],r[i+1]+.3,r[i+2]]);s.line(P,r[0]?1.5:.55,GL)}
  }
  for(const b of E.b){const P=pairs(b,4);let cx=0,cz=0;for(const p of P){cx+=p[0];cz+=p[1]}cx/=P.length;cz/=P.length
@@ -236,7 +236,7 @@ function ethCampus(hg,near){
 }
 function colCampus(low,near){
  const s=Scene(.2);s.ox=17;s.oz=-80
- if(!near){s.line(triples(D.col.walk).map(p=>[p[0],p[1]+.4,p[2]]),1.3,{layer:4,big:1,acc:1,dash:1});s.line([[-123,.2,3],[150,.2,3]],.7,GL);for(const x of [-10,45])s.line([[x-22,.2,22],[x+22,.2,22],[x+22,.2,98],[x-22,.2,98],[x-22,.2,22]],.4,GL)}
+ if(!near){s.line([[-123,.2,3],[150,.2,3]],.7,GL);for(const x of [-10,45])s.line([[x-22,.2,22],[x+22,.2,22],[x+22,.2,98],[x-22,.2,98],[x-22,.2,22]],.4,GL)}
  for(const b of D.col.b){const P=pairs(b,2);let cx=0,cz=0;for(const p of P){cx+=p[0];cz+=p[1]}cx/=P.length;cz/=P.length
   if(near&&(cx<-125||cx>155||cz<-315||cz>172))continue
   s.prism(P,0,b[0],{acc:!!b[1]})}
@@ -341,6 +341,21 @@ function paintCity(c,ct,st,Cx,Cy,R,F,mode,look,clook,th,W,lm,yv,popMul,dark,walk
   render(c,lm,{tx:0,ty:0,tz:0,cx:st.px-lm.cx*kk,cy:top-3+lm.y0*kk,k:kk,yaw:yv,pitch:PITCH,span:lm.rmax*1.2},look,th,{F:clamp((cF-.15)/.85),dot:clamp(kk*lm.norm/150,.62,1.6)})
  }
 }
+// the orange building of each campus, named on the picture (option labels)
+const ENG={};for(const [k,list,h,acc,from,name] of [['zh',D.eth.b,1,2,4,'ML building, ETH'],['ny',D.col.b,0,1,2,'Mudd building, Columbia']]){
+ let x=0,z=0,n=0,y=0;for(const b of list)if(b[acc]){for(const p of pairs(b,from)){x+=p[0];z+=p[1];n++}y=max(y,b[h])}
+ if(n)ENG[k]={x:x/n,y,z:z/n,name,side:k==='ny'}}   // side: the label stands left of the building instead of above it
+function engLabel(c,e,cam,C,R,th,al){
+ const p=project(cam,e.x,e.y,e.z),fs=clamp(R*.062,9,13),pad=fs*.7,a='MECHANICAL ENGINEERING'
+ c.save();c.textAlign='left';c.textBaseline='alphabetic'
+ const f1='600 '+fs+'px "IBM Plex Mono",Menlo,monospace',f2='500 '+fs*.92+'px "IBM Plex Mono",Menlo,monospace'
+ c.font=f1;let w=c.measureText(a).width;c.font=f2;w=max(w,c.measureText(e.name).width)+pad*2
+ const hh=fs*3.5,x=e.side?C-R*1.12:clamp(p[0]-w/2,C-R*.8,C+R*.8-w),y=e.side?max(2,p[1]-hh*.75):max(C-R*.72,p[1]-R*.3-hh)
+ c.globalAlpha=al;c.strokeStyle=SIGNAL;c.lineWidth=1.3;c.beginPath();c.moveTo(p[0],p[1]);e.side?c.lineTo(x+w,clamp(p[1],y,y+hh)):c.lineTo(clamp(p[0],x,x+w),y+hh);c.stroke()
+ c.beginPath();c.arc(p[0],p[1],2.6,0,TAU);c.fillStyle=SIGNAL;c.fill()
+ c.fillStyle=th.bg;c.fillRect(x,y,w,hh);c.strokeRect(x,y,w,hh)
+ c.fillStyle=th.fg;c.font=f1;c.fillText(a,x+pad,y+fs*1.45);c.font=f2;c.fillText(e.name,x+pad,y+fs*2.75);c.restore()
+}
 /* ---------- life on the campus: one figure and a few vehicles that keep doing something, in no fixed order ---------- */
 const dice=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 // the four places of each campus: H main building, M engineering building, T tram stop (New York: the taxi kerb), P Polybahn station (New York: the subway stairs)
@@ -354,6 +369,8 @@ function Life(place){
  const zh=place==='zh',R=ROUTES[place],rnd=dice(zh?41:23),pick=(a,b)=>a+(b-a)*rnd(),log=[]
  const man={ph:'away',t:.6,via:'T',at:'T',goal:'',route:null,d:0,legs:0,al:0,wave:0,x:0,y:0,z:0}
  let T=0
+ const trail=[],STEP=7,KEEP=5,FADE=1.5   // a dot every 7 m, at most 5, each gone after 1.5 s
+ let lastDot=0
  const note=s=>log.push(T.toFixed(1)+' '+s)
  const here=()=>{const p=along(man.route,man.d/man.route.len);man.x=p[0];man.y=p[1];man.z=p[2];return p}
  const seen=()=>man.ph!=='away'
@@ -433,6 +450,8 @@ function Life(place){
   if(man.ph==='walk'){
    const r=man.route
    if(zh){const q=along(r,min(r.len,man.d+3.5)/r.len);if(trams.some(t=>{if(t.v<=1)return false;const a=tramBody(t,q[0],q[2]);return a<4&&a<tramBody(t,man.x,man.z)}))return}   // he lets a moving tram pass
+   if(man.d<lastDot)lastDot=man.d
+   if(man.d-lastDot>=STEP){lastDot=man.d;trail.push({x:man.x,y:man.y,z:man.z,t:T});if(trail.length>KEEP)trail.shift()}
    man.d=min(r.len,man.d+34*dt);here()
    if(!zh)man.al=man.at==='P'?clamp(man.d/7):man.goal==='P'?clamp((r.len-man.d)/7):1        // the subway stairs: he fades as he goes down
    if(man.d>=r.len){man.at=man.goal
@@ -442,11 +461,11 @@ function Life(place){
   }
  }
  return {place,log,man,
-  step(dt){T+=dt;stepMan(dt);if(zh){stepTram(dt);stepPoly(dt)}else stepCabs(dt)},
+  step(dt){T+=dt;while(trail.length&&(T-trail[0].t>FADE||man.ph==='away'))trail.shift();stepMan(dt);if(zh){stepTram(dt);stepPoly(dt)}else stepCabs(dt)},
   items(){const out=[]
    // on the pavement along ML's street wall he is sorted as if nearer, or the big block would be painted over him
    const near=zh&&man.x<-92&&man.x>-99&&man.z<26&&man.z>-41?60:0
-   if(seen())out.push({fig:1,x:man.x,y:man.y,z:man.z,phase:man.d*.55,still:man.ph!=='walk',wave:man.wave>0,al:man.al,g:{layer:HOUSES,x:man.x,z:man.z+near,by:man.y,n:2}})
+   if(seen())out.push({fig:1,x:man.x,y:man.y,z:man.z,phase:man.d*.55,still:man.ph!=='walk',wave:man.wave>0,al:man.al,trail:trail.map(d=>({x:d.x,y:d.y,z:d.z,a:clamp(1-(T-d.t)/FADE)})),g:{layer:HOUSES,x:man.x,z:man.z+near,by:man.y,n:2}})
    if(zh){out.push(...polyCars(pb.u));for(const t of trams)out.push(...tramAt(TP[t.pi].pth,t.d))}
    else for(const c of cabs){const [x,dir]=LANES[c.lane];out.push(...taxi([x,0,dir>0?-470+c.s:300-c.s,0,dir]))}
    return out}}
@@ -455,7 +474,7 @@ function Life(place){
 const PL={
  zh:{n:'ZURICH',campus:'ETH ZENTRUM, ZURICH',pos:'47.38° N 8.54° E',lat:47.38,lon:8.54},
  ny:{n:'NEW YORK',campus:'MORNINGSIDE HEIGHTS, NEW YORK',pos:'40.81° N 73.96° W',lat:40.81,lon:-73.96},
- sc:{n:'SANTA CLARA',lat:37.35,lon:-121.96}
+ sc:{n:'BAY AREA',lat:37.35,lon:-121.96}
 }
 const rad=PI/180
 function proj(lat,lon,c,R,Cx,Cy){
@@ -539,6 +558,7 @@ function mount(cv,opt={}){
   else if(lastHop&&zoom&&a<1)hop(c,lastHop.A,lastHop.B,cur,R,C,1,1-a)
   if(zoom){
    paintCity(c,CT[shown.place],st,C,C,R,F,'dive','solid','solid',th,W,null,yaw,1,dark,extrasNow())
+   if(opt.labels&&F>.9&&ENG[shown.place])engLabel(c,ENG[shown.place],st.camC,C,R,th,clamp((F-.9)/.1))
    if(st.b<1){c.globalAlpha=1-st.b;c.beginPath();c.arc(st.px,st.py,mix(5.5*u,3,a),0,TAU);c.fillStyle=SIGNAL;c.fill();c.globalAlpha=1}
    emit();return}
   c.beginPath();c.arc(dx,dy,5.5*u,0,TAU);c.fillStyle=SIGNAL;c.fill()
