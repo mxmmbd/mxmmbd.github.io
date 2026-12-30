@@ -192,7 +192,7 @@ function playCampus(){
 function loadCampus(){ // 500 KB in two files: after the page is idle, or as soon as a school row is touched. Not on phones, which have no globe column
  if(campusLoad||getComputedStyle(G).display==='none')return
  const js=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})
- campusLoad=js('assets/js/campus-globe-data.js?v=20261229f').then(()=>js('assets/js/campus-globe.js?v=20261229v14')).then(()=>{
+ campusLoad=js('assets/js/campus-globe-data.js?v=20261229f').then(()=>js('assets/js/campus-globe.js?v=20261229v18')).then(()=>{
   const cv=document.getElementById('g-campus')
   if(coast)CampusGlobe.setCoast(coast)
   campus=CampusGlobe.mount(cv,{start:'ny',places:{sc:{lat:PL.sc.lat,lon:PL.sc.lon}},globe:false,radius:.44,tilt:-7,parallax:false,labels:true})

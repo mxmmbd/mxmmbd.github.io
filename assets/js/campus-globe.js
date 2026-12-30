@@ -12,13 +12,16 @@ const INK='#191A17',LIGHT='#F5F2E9',PAPER='#EFEDE6',NIGHT='#181916',SIGNAL='#F45
 const REST=.5,PITCH=.3,PITCHC=.62,D=window.CAMPUS_GLOBE_DATA
 
 /* ---------- colours ---------- */
+// from the light orange of a named building to full orange while the figure is there (t: 0 to 1, in eighths)
+const GLOW=new Map(),glowTo=(a,b,t)=>{const n=round(clamp(t||0)*8);if(!n)return a;const k=a+b+n;if(!GLOW.has(k))GLOW.set(k,blend(a,b,n/8));return GLOW.get(k)}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
 const blend=(a,b,t)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>round(mix(v,B[i],t)).toString(16).padStart(2,'0')).join('')}
 function theme(dark){
  const fg=dark?LIGHT:INK,bg=dark?NIGHT:PAPER,top=dark?LIGHT:'#FCFBF7',lit=dark?'#C9C6BC':'#E2DFD5',sh=dark?'#6F6D66':'#B4B1A5'
  return {fg,bg,top,side:[0,1,2,3,4].map(i=>blend(sh,lit,i/4)),ground:blend(bg,top,dark?.1:.5),gside:blend(bg,fg,dark?.28:.16),
   water:blend(bg,fg,dark?.2:.13),park:blend(bg,fg,dark?.1:.06),
-  ghT:blend(bg,top,dark?.3:.35),ghS:blend(bg,fg,dark?.3:.13),accS:[0,1,2,3,4].map(i=>blend('#9E3409','#DD5215',i/4)),accL:'#7A2806'}
+  ghT:blend(bg,top,dark?.3:.35),ghS:blend(bg,fg,dark?.3:.13),accS:[0,1,2,3,4].map(i=>blend('#9E3409','#DD5215',i/4)),accL:'#7A2806',
+  ac2T:blend(SIGNAL,top,.5),ac2S:[0,1,2,3,4].map(i=>blend('#B9663F','#EFA07C',i/4))}
 }
 
 /* ---------- scenes: prisms, domes, lines and dots. x right, y up, z toward the viewer, in metres ---------- */
@@ -30,7 +33,7 @@ function Scene(den){
  const G=(x,z,by,o)=>{if(cur){if(cur.x===null){cur.x=x;cur.z=z;cur.by=by}return cur}return {id:++gid,layer:o.layer??HOUSES,x,z,by,big:!!o.big}}
  s.group=(fn,o={})=>{cur={id:++gid,layer:o.layer??HOUSES,x:null,z:null,by:0,big:!!o.big};fn();cur=null}
  s.prism=(poly,y0,y1,o={})=>{let mx=0,mz=0;for(const p of poly){mx+=p[0];mz+=p[1]}
-  put({poly,top:o.top||null,y0,y1,g:G(mx/poly.length,mz/poly.length,y0,o),acc:!!o.acc,tone:o.tone||'',ghost:!!o.ghost,col:o.col||null,flat:y0===y1,den:s.den},s.solids)}
+  put({poly,top:o.top||null,y0,y1,g:G(mx/poly.length,mz/poly.length,y0,o),acc:o.acc||0,tone:o.tone||'',ghost:!!o.ghost,col:o.col||null,flat:y0===y1,den:s.den},s.solids)}
  s.box=(cx,cz,w,d,y0,h,o)=>s.prism([[cx-w/2,cz-d/2],[cx+w/2,cz-d/2],[cx+w/2,cz+d/2],[cx-w/2,cz+d/2]],y0,y0+h,o)
  // a box with a hipped roof on top
  s.hip=(x0,x1,z0,z1,y0,h,rh,o)=>{s.prism([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],y0,y0+h,o);const m=min(x1-x0,z1-z0)*.42
@@ -108,7 +111,7 @@ function render(c,sc,cam,look,th,o={}){
  const face=(a,q,kind,b,ga)=>{
   const al=qa(ga);if(al<=0)return
   if(look==='solid'){
-   const fill=q.col?q.col[kind?1:0]:kind===2?(th[q.tone]||th.park):q.acc?(kind?th.accS[b]:SIGNAL):q.ghost?(kind?th.ghS:th.ghT):q.tone==='ground'?(kind?th.gside:th.ground):kind?th.side[b]:th.top
+   const fill=q.col?q.col[kind?1:0]:kind===2?(th[q.tone]||th.park):q.acc===2?(kind?glowTo(th.ac2S[b],th.accS[b],sc.glow&&sc.glow[q.hl]):glowTo(th.ac2T,SIGNAL,sc.glow&&sc.glow[q.hl])):q.acc?(kind?th.accS[b]:SIGNAL):q.ghost?(kind?th.ghS:th.ghT):q.tone==='ground'?(kind?th.gside:th.ground):kind?th.side[b]:th.top
    push(fill,al,q.acc?th.accL:th.fg,qa(ga*(kind===3?.22:kind===2?.3:q.ghost?.2:o.soft?.3:.42)),o.soft?.5:.6,a)
   }else push(kind===2?null:th.bg,al,q.acc?SIGNAL:th.fg,qa(ga*(kind===2?.5:kind===3?.5:q.ghost?.3:o.soft?.6:.9)),kind===3||o.soft?.6:.9,a)
  }
@@ -219,6 +222,10 @@ function lowLib(){
  return prep(s)
 }
 const GL={layer:2,big:1}
+// acc 2: a named building, light orange; hl is its key in scene.glow (H main building, M engineering, B Butler), which turns it full orange
+const addMain=(s,o,x,y,z,from)=>{const n=s.solids.length;s.add(o,x,y,z);for(const q of s.solids.slice(n))if(!q.acc&&(q.dome||q.y1>from)){q.acc=2;q.hl='H'}}
+const named=(s,k)=>{const q=s.solids[s.solids.length-1];q.acc=2;q.hl=k}
+const BUTLER=D.col.b.find(b=>inPoly(pairs(b,2),17,135))
 const triples=a=>{const P=[];for(let i=0;i<a.length;i+=3)P.push([a[i],a[i+1],a[i+2]]);return P}
 // near: only what stands within this distance of the main building (for the small version on the globe)
 function ethCampus(hg,near){
@@ -229,8 +236,8 @@ function ethCampus(hg,near){
  }
  for(const b of E.b){const P=pairs(b,4);let cx=0,cz=0;for(const p of P){cx+=p[0];cz+=p[1]}cx/=P.length;cz/=P.length
   if(near&&hypot(cx-2.6,cz-22)>near)continue
-  if(b[3])s.prism(P,b[0],b[1],{layer:3,tone:'ground',big:1});else s.prism(P,b[0],b[1],{acc:!!b[2]})}
- s.add(hg,0,0,0)
+  if(b[3])s.prism(P,b[0],b[1],{layer:3,tone:'ground',big:1});else{s.prism(P,b[0],b[1]);if(b[2])named(s,'M')}}
+ addMain(s,hg,0,0,0,0)
  const u=E.b.find(b=>inPoly(pairs(b,4),185,40));if(u&&!near)s.group(()=>{s.box(185,40,13,13,u[1],40);s.dome(185,40,6.5,u[1]+40,7)})
  return prep(s)
 }
@@ -239,8 +246,8 @@ function colCampus(low,near){
  if(!near){s.line([[-123,.2,3],[150,.2,3]],.7,GL);for(const x of [-10,45])s.line([[x-22,.2,22],[x+22,.2,22],[x+22,.2,98],[x-22,.2,98],[x-22,.2,22]],.4,GL)}
  for(const b of D.col.b){const P=pairs(b,2);let cx=0,cz=0;for(const p of P){cx+=p[0];cz+=p[1]}cx/=P.length;cz/=P.length
   if(near&&(cx<-125||cx>155||cz<-315||cz>172))continue
-  s.prism(P,0,b[0],{acc:!!b[1]})}
- s.add(low,17.75,0,-101)
+  s.prism(P,0,b[0]);if(b[1])named(s,'M');else if(b===BUTLER)named(s,'B')}
+ addMain(s,low,17.75,0,-101,6.5)
  if(!near)s.group(()=>{s.box(-109,13,6,13,0,1.2);s.box(-109,13,4.2,11.2,1.22,.05,{col:['#2C2D29','#2C2D29']})})
  return prep(s)
 }
@@ -341,26 +348,34 @@ function paintCity(c,ct,st,Cx,Cy,R,F,mode,look,clook,th,W,lm,yv,popMul,dark,walk
   render(c,lm,{tx:0,ty:0,tz:0,cx:st.px-lm.cx*kk,cy:top-3+lm.y0*kk,k:kk,yaw:yv,pitch:PITCH,span:lm.rmax*1.2},look,th,{F:clamp((cF-.15)/.85),dot:clamp(kk*lm.norm/150,.62,1.6)})
  }
 }
-// the orange building of each campus, named on the picture (option labels)
-const ENG={};for(const [k,list,h,acc,from,name] of [['zh',D.eth.b,1,2,4,'ML building, ETH'],['ny',D.col.b,0,1,2,'Mudd building, Columbia']]){
- let x=0,z=0,n=0,y=0;for(const b of list)if(b[acc]){for(const p of pairs(b,from)){x+=p[0];z+=p[1];n++}y=max(y,b[h])}
- if(n)ENG[k]={x:x/n,y,z:z/n,name,side:k==='ny'}}   // side: the label stands left of the building instead of above it
-function engLabel(c,e,cam,C,R,th,al){
- const p=project(cam,e.x,e.y,e.z),fs=clamp(R*.062,9,13),pad=fs*.7,a='MECHANICAL ENGINEERING'
+// the highlighted buildings of each campus, named on the picture (option labels)
+// lx, ly: where the label stands, in radii from the middle; lx < 0 is its left edge, lx > 0 its right edge
+const mid=(list,h,from,ok)=>{let x=0,z=0,n=0,y=0;for(const b of list)if(ok(b)){for(const p of pairs(b,from)){x+=p[0];z+=p[1];n++}y=max(y,b[h])}return {x:x/n,y,z:z/n}}
+const NAMES={
+ zh:[{...mid(D.eth.b,1,4,b=>b[2]),k:'M',title:'MECHANICAL ENGINEERING BUILDING',name:'ML, ETH Zurich',lx:-1.12,ly:-.5},
+  {x:0,y:54,z:3,k:'H',title:'HAUPTGEB\u00c4UDE (HG)',name:'Main building, ETH Zurich',lx:1.12,ly:-.95}],
+ ny:[{...mid(D.col.b,0,2,b=>b[1]),k:'M',title:'ENGINEERING BUILDING',name:'Mudd, Columbia',lx:-1.12,ly:-.9},
+  {x:17.75,y:44.5,z:-101,k:'H',title:'LOW LIBRARY',lx:1.12,ly:-.3},
+  {...mid([BUTLER],0,2,()=>true),k:'B',title:'BUTLER LIBRARY',lx:1.12,ly:.78}]}
+function nameLabel(c,e,cam,C,R,th,al,hot){
+ const p=project(cam,e.x,e.y,e.z),fs=clamp(R*.062,8,13),pad=fs*.7
  c.save();c.textAlign='left';c.textBaseline='alphabetic'
  const f1='600 '+fs+'px "IBM Plex Mono",Menlo,monospace',f2='500 '+fs*.92+'px "IBM Plex Mono",Menlo,monospace'
- c.font=f1;let w=c.measureText(a).width;c.font=f2;w=max(w,c.measureText(e.name).width)+pad*2
- const hh=fs*3.5,x=e.side?C-R*1.12:clamp(p[0]-w/2,C-R*.8,C+R*.8-w),y=e.side?max(2,p[1]-hh*.75):max(C-R*.72,p[1]-R*.3-hh)
- c.globalAlpha=al;c.strokeStyle=SIGNAL;c.lineWidth=1.3;c.beginPath();c.moveTo(p[0],p[1]);e.side?c.lineTo(x+w,clamp(p[1],y,y+hh)):c.lineTo(clamp(p[0],x,x+w),y+hh);c.stroke()
+ c.font=f1;let w=c.measureText(e.title).width;if(e.name){c.font=f2;w=max(w,c.measureText(e.name).width)}w+=pad*2
+ const hh=fs*(e.name?3.5:2.1),x=e.lx<0?C+R*e.lx:C+R*e.lx-w,y=max(2,C+R*e.ly)
+ c.globalAlpha=al;c.strokeStyle=SIGNAL;c.lineWidth=1.3;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(clamp(p[0],x,x+w),clamp(p[1],y,y+hh));c.stroke()
  c.beginPath();c.arc(p[0],p[1],2.6,0,TAU);c.fillStyle=SIGNAL;c.fill()
- c.fillStyle=th.bg;c.fillRect(x,y,w,hh);c.strokeRect(x,y,w,hh)
- c.fillStyle=th.fg;c.font=f1;c.fillText(a,x+pad,y+fs*1.45);c.font=f2;c.fillText(e.name,x+pad,y+fs*2.75);c.restore()
+ c.fillStyle=glowTo(th.bg,SIGNAL,hot);c.fillRect(x,y,w,hh);c.strokeRect(x,y,w,hh)
+ c.fillStyle=th.fg;c.font=f1;c.fillText(e.title,x+pad,y+fs*1.4);if(e.name){c.font=f2;c.fillText(e.name,x+pad,y+fs*2.75)}c.restore()
 }
 /* ---------- life on the campus: one figure and a few vehicles that keep doing something, in no fixed order ---------- */
 const dice=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
-// the four places of each campus: H main building, M engineering building, T tram stop (New York: the taxi kerb), P Polybahn station (New York: the subway stairs)
+// the four places of each campus: H main building, M engineering building (New York also B, Butler Library), T tram stop (New York: the taxi kerb), P Polybahn station (New York: the subway stairs)
 const ROUTES={};for(const [k,src] of [['zh',D.eth],['ny',D.col]]){
  const r={HM:pathOf(triples(src.walk))};for(const n in src.routes)r[n]=pathOf(triples(src.routes[n]))
+ if(k==='ny'){ // Butler: from 116th Street down the walk between the two lawns
+  const end=[[17.5,0,3],[17.5,0,44],[17.5,0,84]],west=n=>r[n].P.slice(0,r[n].P.findIndex(p=>p[0]>16)),north=n=>{const P=r[n].P;let i=P.length-1;while(i>0&&P[i][2]<2.5)i--;return P.slice(i+1).reverse()}
+  r.TB=pathOf([...west('TH'),...end]);r.PB=pathOf([...west('PH'),...end]);r.HB=pathOf([...north('TH'),...end]);r.MB=pathOf([...north('TM'),...end])}
  for(const n of Object.keys(r))r[n[1]+n[0]]=pathOf(r[n].P.slice().reverse());ROUTES[k]=r}
 // how far from the middle of the round view a point of the campus is drawn, 1 = on the circle
 const offView=(ct,p)=>{const a=ct.atC,g=gp(p[0]-a[0],p[1]-a[1],p[2]-a[2],YC,PITCHC);return hypot(g[0]*ct.k2,.1-g[1]*ct.k2)}
@@ -368,6 +383,9 @@ const segDist=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=clamp(((px-ax)*dx+
 function Life(place){
  const zh=place==='zh',R=ROUTES[place],rnd=dice(zh?41:23),pick=(a,b)=>a+(b-a)*rnd(),log=[]
  const man={ph:'away',t:.6,via:'T',at:'T',goal:'',route:null,d:0,legs:0,al:0,wave:0,x:0,y:0,z:0}
+ const DOORS=zh?['H','M']:['H','M','B'],glow={H:0,M:0,B:0}
+ const door=not=>{const o=DOORS.filter(k=>k!==not);return o[Math.floor(rnd()*o.length)]}
+ const stepGlow=dt=>{for(const k of DOORS){const on=man.at===k&&man.ph==='stand'||man.goal===k&&man.ph==='walk'&&man.route.len-man.d<9;glow[k]=clamp(glow[k]+(on?dt/.4:-dt/.8))}}
  let T=0
  const trail=[],STEP=7,KEEP=5,FADE=1.5   // a dot every 7 m, at most 5, each gone after 1.5 s
  let lastDot=0
@@ -375,8 +393,8 @@ function Life(place){
  const here=()=>{const p=along(man.route,man.d/man.route.len);man.x=p[0];man.y=p[1];man.z=p[2];return p}
  const seen=()=>man.ph!=='away'
  const go=to=>{man.route=R[man.at+to];man.goal=to;man.d=0;man.ph='walk';note('walk '+man.at+'>'+to)}
- // he steps out at T or P and picks one of the two buildings
- const appear=at=>{man.at=at;man.legs=2+Math.floor(rnd()*3);const to=rnd()<.5?'H':'M';man.route=R[at+to];man.goal=to;man.d=0;man.al=0;man.ph='in';man.t=.35;here();note('arrives at '+at+', '+man.legs+' visits')}
+ // he steps out at T or P and picks one of the buildings
+ const appear=at=>{man.at=at;man.legs=2+Math.floor(rnd()*3);const to=door();man.route=R[at+to];man.goal=to;man.d=0;man.al=0;man.ph='in';man.t=.35;here();note('arrives at '+at+', '+man.legs+' visits')}
  const leave=by=>{man.ph='away';man.t=pick(2.5,4.5);man.out=by;man.via=zh?(by==='P'?'T':rnd()<.55?'P':'T'):(rnd()<(by==='T'?.65:.35)?'P':'T');note('gone by '+by+', back by '+man.via)}
  const wants=n=>man.goal===n&&(man.ph==='walk'||man.ph==='wait')
  const due=n=>man.ph==='away'&&man.t<=0&&man.via===n
@@ -446,7 +464,7 @@ function Life(place){
   if(man.ph==='away'){man.t-=dt;if(man.t<=0&&man.via==='P'&&!zh)appear('P');return}       // out of the subway by himself; trams, taxis and the Polybahn bring him otherwise
   if(man.ph==='in'){man.t-=dt;man.al=clamp(1-man.t/.35);if(man.t<=0){man.ph='walk';note('walk '+man.at+'>'+man.goal)}return}
   if(man.ph==='board'){man.t-=dt;man.al=clamp(man.t/.35);if(man.t<=0)leave(man.goal);return}
-  if(man.ph==='stand'){man.t-=dt;if(man.t<=0){if(man.legs>0)go(man.at==='H'?'M':'H');else go(rnd()<(man.out==='T'?.72:man.out==='P'?.28:.5)?'P':'T')}return}
+  if(man.ph==='stand'){man.t-=dt;if(man.t<=0){if(man.legs>0)go(door(man.at));else go(rnd()<(man.out==='T'?.72:man.out==='P'?.28:.5)?'P':'T')}return}
   if(man.ph==='walk'){
    const r=man.route
    if(zh){const q=along(r,min(r.len,man.d+3.5)/r.len);if(trams.some(t=>{if(t.v<=1)return false;const a=tramBody(t,q[0],q[2]);return a<4&&a<tramBody(t,man.x,man.z)}))return}   // he lets a moving tram pass
@@ -455,13 +473,13 @@ function Life(place){
    man.d=min(r.len,man.d+34*dt);here()
    if(!zh)man.al=man.at==='P'?clamp(man.d/7):man.goal==='P'?clamp((r.len-man.d)/7):1        // the subway stairs: he fades as he goes down
    if(man.d>=r.len){man.at=man.goal
-    if(man.at==='H'||man.at==='M'){man.legs--;man.ph='stand';man.t=pick(1.4,2.4);man.wave=1.1;note('at '+man.at)}
+    if(DOORS.includes(man.at)){man.legs--;man.ph='stand';man.t=pick(2.2,3.2);man.wave=1.1;note('at '+man.at)}
     else if(man.at==='P'&&!zh)leave('P')
     else{man.ph='wait';note('waits at '+man.at)}}
   }
  }
- return {place,log,man,
-  step(dt){T+=dt;while(trail.length&&(T-trail[0].t>FADE||man.ph==='away'))trail.shift();stepMan(dt);if(zh){stepTram(dt);stepPoly(dt)}else stepCabs(dt)},
+ return {place,log,man,glow,
+  step(dt){T+=dt;while(trail.length&&(T-trail[0].t>FADE||man.ph==='away'))trail.shift();stepMan(dt);stepGlow(dt);if(zh){stepTram(dt);stepPoly(dt)}else stepCabs(dt)},
   items(){const out=[]
    // on the pavement along ML's street wall he is sorted as if nearer, or the big block would be painted over him
    const near=zh&&man.x<-92&&man.x>-99&&man.z<26&&man.z>-41?60:0
@@ -533,6 +551,7 @@ function mount(cv,opt={}){
  let yaw=REST,yawT=REST,raf=0,last=0,W=0,life=null,paused=false,onscreen=true,stage='',dead=false,drawGlobeAtRest=opt.globe!==false
  cvMain=cv
  const extrasNow=()=>rm.matches||!life||life.place!==shown.place?staticExtras(shown.place):life.items()
+ const glowNow=()=>rm.matches?(shown.place==='zh'?{M:1}:{}):life&&life.place===shown.place?life.glow:{}   // reduced motion: he stands at ML
  // tells the page where the view is: 'globe' (at rest), 'turn', 'city' (zooming in or out), 'dive', 'campus'
  function emit(){
   const zoom=shown.zoom&&F>0,st=turn?'turn':!shown.zoom?(shown.place!==S.place||shown.zoom!==S.zoom?'turn':'globe'):F<.5?'city':F<1?'dive':'campus'
@@ -557,8 +576,9 @@ function mount(cv,opt={}){
   else if(lastHop&&F<.25&&!zoom)hop(c,lastHop.A,lastHop.B,cur,R,C,1,1)
   else if(lastHop&&zoom&&a<1)hop(c,lastHop.A,lastHop.B,cur,R,C,1,1-a)
   if(zoom){
+   const glow=CT[shown.place].ctx.glow=glowNow()
    paintCity(c,CT[shown.place],st,C,C,R,F,'dive','solid','solid',th,W,null,yaw,1,dark,extrasNow())
-   if(opt.labels&&F>.9&&ENG[shown.place])engLabel(c,ENG[shown.place],st.camC,C,R,th,clamp((F-.9)/.1))
+   if(opt.labels&&F>.9)for(const e of NAMES[shown.place]||[])nameLabel(c,e,st.camC,C,R,th,clamp((F-.9)/.1),glow[e.k])
    if(st.b<1){c.globalAlpha=1-st.b;c.beginPath();c.arc(st.px,st.py,mix(5.5*u,3,a),0,TAU);c.fillStyle=SIGNAL;c.fill();c.globalAlpha=1}
    emit();return}
   c.beginPath();c.arc(dx,dy,5.5*u,0,TAU);c.fillStyle=SIGNAL;c.fill()

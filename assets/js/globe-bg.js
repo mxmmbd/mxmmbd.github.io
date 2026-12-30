@@ -133,7 +133,7 @@
   function loadCampus() { // only when a school card is touched or opened
     if (loading) return;
     const js = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-    loading = js('assets/js/campus-globe-data.js?v=20261229f').then(() => js('assets/js/campus-globe.js?v=20261229v14')).then(() => {
+    loading = js('assets/js/campus-globe-data.js?v=20261229f').then(() => js('assets/js/campus-globe.js?v=20261229v18')).then(() => {
       box = document.createElement('div'); box.id = 'campus-bg'; box.setAttribute('aria-hidden', 'true');
       const el = document.createElement('canvas'); box.append(el); cv.after(box); placeCampus();
       if (coast) CampusGlobe.setCoast(coast.map(l => l.map(([a, o]) => [o, a])));
